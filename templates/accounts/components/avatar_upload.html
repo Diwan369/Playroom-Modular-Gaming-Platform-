@@ -1,0 +1,11 @@
+<div class="avatar-upload-control">
+    <label for="{{ form.custom_avatar.id_for_label }}">Make a custom avatar from your photo</label>
+    {{ form.custom_avatar }}
+    {% if form.custom_avatar.errors %}
+        <div class="field-errors" role="alert">
+            {% for error in form.custom_avatar.errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+    <p>PNG, JPEG, or WebP · 5 MB max · stylized in your browser</p>
+    <p class="avatar-upload-status" data-avatar-upload-status aria-live="polite"></p>
+</div>

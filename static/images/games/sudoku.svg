@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Elegant carved Sudoku board</title>
+  <desc id="desc">An ivory tile Sudoku puzzle on a dark walnut board with floating tiles.</desc>
+  <defs>
+    <radialGradient id="bg" cx=".45" cy=".35" r=".75"><stop stop-color="#283650"/><stop offset=".58" stop-color="#101827"/><stop offset="1" stop-color="#070910"/></radialGradient>
+    <linearGradient id="walnut" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a97a48"/><stop offset=".35" stop-color="#694126"/><stop offset=".75" stop-color="#28170f"/><stop offset="1" stop-color="#88603a"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef5"/><stop offset=".55" stop-color="#ddd5bd"/><stop offset="1" stop-color="#a99f85"/></linearGradient>
+    <pattern id="grain" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 10q20-6 40 0M0 28q20-8 40 0" fill="none" stroke="#edc58d" stroke-opacity=".13" stroke-width="2"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="11" stdDeviation="9" flood-color="#000" flood-opacity=".72"/></filter>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <ellipse cx="486" cy="470" rx="370" ry="45" fill="#000" opacity=".75"/>
+  <g transform="translate(480 312) rotate(-8) skewX(-3)" filter="url(#shadow)">
+    <rect x="-316" y="-220" width="632" height="440" rx="20" fill="#18110d" stroke="#d2a765" stroke-width="6"/>
+    <rect x="-300" y="-204" width="600" height="408" rx="12" fill="url(#walnut)"/>
+    <rect x="-300" y="-204" width="600" height="408" rx="12" fill="url(#grain)"/>
+    <g stroke="#443020" stroke-width="3">
+      <path d="M-300-68H300M-300 68H300M-100-204V204M100-204V204" stroke="#d7b77e" stroke-width="8"/>
+      <path d="M-300-204V204M300-204V204M-300-204H300M-300 204H300" fill="none"/>
+      <g opacity=".55" stroke="#bf9a61" stroke-width="1">
+        <path d="M-300-158H300M-300-113H300M-300-23H300M-300 23H300M-300 113H300M-300 158H300M-200-204V204M-150-204V204M-50-204V204M50-204V204M150-204V204M200-204V204"/>
+      </g>
+    </g>
+  </g>
+  <g filter="url(#shadow)" fill="url(#tile)" stroke="#fdf8e7" stroke-width="2">
+    <g transform="translate(324 218) rotate(-8)"><rect x="-24" y="-24" width="48" height="48" rx="7"/><text x="0" y="12" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#4a5568" stroke="none">7</text></g>
+    <g transform="translate(430 184) rotate(-8)"><rect x="-24" y="-24" width="48" height="48" rx="7"/><text x="0" y="12" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#6a4e27" stroke="none">5</text></g>
+    <g transform="translate(538 212) rotate(-8)"><rect x="-24" y="-24" width="48" height="48" rx="7"/><text x="0" y="12" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#4a5568" stroke="none">2</text></g>
+    <g transform="translate(646 180) rotate(-8)"><rect x="-24" y="-24" width="48" height="48" rx="7"/><text x="0" y="12" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#6a4e27" stroke="none">9</text></g>
+  </g>
+  <g filter="url(#shadow)" transform="translate(730 405) rotate(12)" fill="url(#tile)" stroke="#fdf8e7" stroke-width="2"><rect x="-30" y="-30" width="60" height="60" rx="8"/><text x="0" y="15" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="#4a5568" stroke="none">8</text></g>
+  <g fill="#e7c26f"><circle cx="205" cy="112" r="3"/><circle cx="815" cy="154" r="2"/></g>
+</svg>

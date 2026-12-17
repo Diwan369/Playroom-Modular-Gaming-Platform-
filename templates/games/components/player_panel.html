@@ -1,0 +1,17 @@
+{% load static %}
+<article class="game-player-panel game-player-panel--{{ player.mark|lower }}">
+    <img
+        class="game-player-avatar"
+        src="{{ player.character.image.url }}"
+        width="768"
+        height="1152"
+        alt="{{ player.character.name }} character"
+    >
+    <div class="game-player-copy">
+        <p class="game-player-mark">
+            {% if player.is_ai %}AI · {{ player.difficulty|upper }}{% else %}PLAYER {{ player.mark }}{% endif %}
+        </p>
+        <h2>{{ player.name }}</h2>
+        <p>{{ player.character.name }}</p>
+    </div>
+</article>

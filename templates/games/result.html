@@ -1,0 +1,162 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block body_modifier %}game-result-shell{% endblock %}
+{% block title %}{{ game_title }} Result | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="game-result-page celebration-page celebration-page--{{ result_outcome }}" aria-labelledby="result-title">
+        <div class="celebration-effects" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="celebration-content">
+            <p class="eyebrow celebration-kicker">
+                {{ game_title|upper }} ·
+                {% if is_sudoku %}SINGLE PLAYER · {{ sudoku_stats.difficulty|upper }}{% else %}{{ mode_label }} · MATCH COMPLETE{% endif %}
+            </p>
+            <header class="result-status">
+                <span class="result-status-mark" aria-hidden="true">
+                    {% if result_outcome == 'win' %}✦{% elif result_outcome == 'loss' %}×{% else %}＝{% endif %}
+                </span>
+                <h1 class="result-heading" id="result-title" lang="ne">
+                    {% if result_outcome == 'win' %}विजय!{% elif result_outcome == 'loss' %}पराजित!{% else %}बराबरी!{% endif %}
+                </h1>
+                <p class="result-status-label">
+                    {% if result_outcome == 'win' %}VICTORY{% elif result_outcome == 'loss' %}DEFEATED{% else %}DRAW · IT’S A TIE!{% endif %}
+                </p>
+                <p class="result-status-caption">
+                    {% if is_sudoku %}PUZZLE SOLVED{% else %}{{ result_caption }}{% endif %}
+                </p>
+            </header>
+
+            {% if is_sudoku %}
+                <div class="victory-layout sudoku-victory-layout">
+                    <figure class="winner-showcase">
+                        <div class="winner-art-wrap">
+                            <span class="winner-art-glow" aria-hidden="true"></span>
+                            <img
+                                class="winner-character-art"
+                                src="{{ sudoku_player.character.image.url }}"
+                                width="768"
+                                height="1152"
+                                alt="{{ sudoku_player.character.name }}"
+                                fetchpriority="high"
+                            >
+                        </div>
+                        <figcaption class="winner-copy">
+                            <p class="winner-player-name">{{ sudoku_player.name }} · PLAYER</p>
+                            <h2 class="winner-character-name">{{ sudoku_player.character.name }}</h2>
+                            <blockquote class="winner-quote">LOGIC MASTERED. EVERY NUMBER IN ITS PLACE.</blockquote>
+                            {% if sudoku_stats.tournament_name %}
+                                <p class="victory-message">Solve submitted to {{ sudoku_stats.tournament_name }}.</p>
+                            {% else %}
+                                <p class="victory-message">A clean finish. Your next puzzle is waiting.</p>
+                            {% endif %}
+                        </figcaption>
+                    </figure>
+
+                    <aside class="sudoku-result-card" aria-label="Puzzle result">
+                        <p class="defeated-eyebrow">PUZZLE COMPLETE</p>
+                        <h2>YOUR SOLVE</h2>
+                        <dl class="sudoku-result-stats">
+                            <div><dt>Completion time</dt><dd>{{ sudoku_stats.duration }}</dd></div>
+                            <div><dt>Difficulty</dt><dd>{{ sudoku_stats.difficulty }}</dd></div>
+                            <div><dt>Mistakes</dt><dd>{{ sudoku_stats.mistakes }}</dd></div>
+                            <div><dt>Hints used</dt><dd>{{ sudoku_stats.hints }}</dd></div>
+                        </dl>
+                    </aside>
+                </div>
+            {% elif game.is_draw %}
+                <p class="draw-message" lang="ne">{{ draw_message }}</p>
+                {% if is_math or is_rps or is_dandibiyo %}
+                    <p class="rps-current-score">FINAL SCORE · {{ players.X.name }} {{ result_scores.X }} — {{ result_scores.O }} {{ players.O.name }}</p>
+                {% elif result_scores %}
+                    <p class="rps-current-score">SERIES SCORE · {{ players.X.name }} {{ result_scores.X }} — {{ result_scores.O }} {{ players.O.name }}</p>
+                {% endif %}
+                {% if is_rps %}
+                    {% include 'games/components/rps_round_history.html' with rounds=rps_rounds players=players %}
+                {% endif %}
+                <div class="draw-character-grid" role="group" aria-label="Both players in the match">
+                    {% for player in ordered_players %}
+                        <article class="draw-character">
+                            <img
+                                src="{{ player.character.image.url }}"
+                                width="768"
+                                height="1152"
+                                alt="{{ player.character.name }}"
+                            >
+                            <h2>{{ player.character.name }}</h2>
+                            <p>{{ player.name }} · Player {{ player.mark }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {% if is_math or is_rps or is_dandibiyo %}
+                    <p class="rps-current-score">FINAL SCORE · {{ players.X.name }} {{ result_scores.X }} — {{ result_scores.O }} {{ players.O.name }}</p>
+                {% elif result_scores %}
+                    <p class="rps-current-score">SERIES SCORE · {{ players.X.name }} {{ result_scores.X }} — {{ result_scores.O }} {{ players.O.name }}</p>
+                {% endif %}
+                {% if is_rps %}
+                    {% include 'games/components/rps_round_history.html' with rounds=rps_rounds players=players %}
+                {% endif %}
+                <div class="victory-layout">
+                    <figure class="winner-showcase">
+                        <div class="winner-art-wrap">
+                            <span class="winner-art-glow" aria-hidden="true"></span>
+                            <img
+                                class="winner-character-art"
+                                src="{{ winner.character.image.url }}"
+                                width="768"
+                                height="1152"
+                                alt="{{ winner.character.name }}"
+                                fetchpriority="high"
+                            >
+                        </div>
+                        <figcaption class="winner-copy">
+                            <p class="winner-player-name">{{ winner.name }} · Player {{ winner.mark }}</p>
+                            <h2 class="winner-character-name">{{ winner.character.name }}</h2>
+                            <p class="winner-nepali-name" lang="ne">{{ victory.nepali_name }}</p>
+                            <blockquote class="winner-quote" lang="ne">“{{ victory.quote }}”</blockquote>
+                            <p class="victory-message"{% if result_outcome == 'win' %} lang="ne"{% endif %}>
+                                {% if result_outcome == 'win' %}{{ victory_message }}{% else %}{{ winner.name }} takes this match. The next one is yours to win.{% endif %}
+                            </p>
+                        </figcaption>
+                    </figure>
+
+                    <aside class="defeated-player" aria-label="Defeated player">
+                        <p class="defeated-eyebrow">{% if result_outcome == 'loss' %}YOUR NEXT COMEBACK{% else %}A RESPECTFUL REMATCH{% endif %}</p>
+                        <img
+                            src="{{ defeated.character.image.url }}"
+                            width="768"
+                            height="1152"
+                            alt="{{ defeated.character.name }}"
+                        >
+                        <h2>{{ defeated.character.name }}</h2>
+                        <p class="defeated-player-name">{{ defeated.name }} · Player {{ defeated.mark }}</p>
+                        <p class="defeated-message" lang="ne">{{ defeated_message }}</p>
+                    </aside>
+                </div>
+            {% endif %}
+
+            <div class="celebration-actions">
+                {% if is_sudoku and sudoku_tournament %}
+                    <a class="primary-button celebration-button" href="{% url 'games:tournaments' %}">VIEW EVENT STANDINGS</a>
+                    <a class="primary-button celebration-button" href="{{ play_again_url }}">PLAY ANOTHER EVENT PUZZLE</a>
+                {% elif is_sudoku %}
+                    <a class="primary-button celebration-button" href="{{ play_again_url }}">SOLVE ANOTHER PUZZLE</a>
+                {% elif is_tournament_match and tournament_match.status == 'completed' %}
+                    <a class="primary-button celebration-button" href="{% url 'games:tournaments' %}">RETURN TO TOURNAMENT</a>
+                {% else %}
+                    <form method="post" action="{{ play_again_url }}">
+                        {% csrf_token %}
+                        <button class="primary-button celebration-button" type="submit">{% if is_tournament_match %}PLAY NEXT GAME{% elif is_tournament_event %}PLAY ANOTHER EVENT MATCH{% elif is_sudoku %}SOLVE ANOTHER PUZZLE{% else %}PLAY AGAIN{% endif %}</button>
+                    </form>
+                {% endif %}
+                <a class="primary-button celebration-button celebration-dashboard-button" href="{% url 'accounts:dashboard' %}">RETURN TO DASHBOARD</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

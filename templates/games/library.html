@@ -1,0 +1,193 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Games Library | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=1">{% endblock %}
+
+{% block content %}
+    <section class="games-page game-library-page" aria-labelledby="games-title">
+        <a class="games-back-link" href="{% url 'accounts:dashboard' %}">← Dashboard</a>
+        <header class="game-library-hero">
+            <div class="game-library-hero-copy">
+                <p class="eyebrow">PLAYROOM ARCADE <span aria-hidden="true">/</span> THE COLLECTION</p>
+                <h1 class="games-page-title" id="games-title">Choose your next <span>challenge.</span></h1>
+                <p class="games-page-intro">Quick duels, clever puzzles, and new ways to play. Pick a game and make it yours.</p>
+                <div class="game-library-highlights" aria-label="Library highlights">
+                    <span><strong>07</strong> games to explore</span>
+                    <span><strong>01</strong> arena for tournament play</span>
+                </div>
+            </div>
+            <aside class="game-library-spotlight" aria-labelledby="game-library-spotlight-title">
+                <span class="game-library-spotlight-mark" aria-hidden="true">✦</span>
+                <p class="game-library-spotlight-label">THE PLAYROOM ARENA</p>
+                <h2 id="game-library-spotlight-title">Ready to compete?</h2>
+                <p>Join an event, play your way, and see your results take their place.</p>
+                <a href="{% url 'games:tournaments' %}">Explore tournaments <span aria-hidden="true">↗</span></a>
+                <span class="game-library-spotlight-index" aria-hidden="true">ARENA · 01</span>
+            </aside>
+        </header>
+
+        <section class="game-library-section" aria-labelledby="game-collection-title">
+            <div class="game-library-section-heading">
+                <div>
+                    <p class="eyebrow">FIND YOUR GAME</p>
+                    <h2 id="game-collection-title">The collection</h2>
+                </div>
+                <span class="game-library-total">07 <span>GAMES</span></span>
+            </div>
+
+            <div class="game-library-grid">
+                <a class="game-library-card game-library-card--tic-tac-toe" href="{% url 'games:mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>01 <span aria-hidden="true">/ 07</span></span>
+                        <span>CLASSIC · VS AI</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--tic-tac-toe" aria-hidden="true">
+                            <svg class="game-library-symbol" viewBox="0 0 120 120" focusable="false">
+                                <path class="game-symbol-grid" d="M40 14v92M80 14v92M14 40h92M14 80h92"></path>
+                                <path class="game-symbol-primary" d="m22 22 12 12m0-12L22 34"></path>
+                                <circle class="game-symbol-secondary" cx="60" cy="60" r="9"></circle>
+                                <path class="game-symbol-primary" d="m86 86 12 12m0-12L86 98"></path>
+                            </svg>
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">TACTICAL CLASSIC</span>
+                            <span class="game-library-title">Tic-Tac-Toe</span>
+                            <span class="game-library-description">Use your profile avatar, outthink your rival, and claim three in a row.</span>
+                            <span class="game-library-action">Play Tic-Tac-Toe <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--rps" href="{% url 'games:rps_mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>02 <span aria-hidden="true">/ 07</span></span>
+                        <span>FAST · BEST OF THREE</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--rps" aria-hidden="true">
+                            <svg class="game-library-symbol" viewBox="0 0 120 120" focusable="false">
+                                <path d="M35 55V34a7 7 0 0 1 14 0v15-22a7 7 0 0 1 14 0v21-17a7 7 0 0 1 14 0v20-12a7 7 0 0 1 14 0v29c0 20-13 34-32 34H49c-10 0-17-5-22-14L17 69a8 8 0 0 1 14-8l8 10-4-16z"></path>
+                                <path class="game-symbol-highlight" d="M42 49v14m14-18v18m14-17v17m14-12v12"></path>
+                                <path class="game-symbol-highlight" d="m21 83 11 18"></path>
+                            </svg>
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">READ THE RIVAL</span>
+                            <span class="game-library-title">Rock Paper Scissors</span>
+                            <span class="game-library-description">Lock your choice, reveal the round, and be first to win twice.</span>
+                            <span class="game-library-action">Play Rock Paper Scissors <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--math" href="{% url 'games:math_mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>03 <span aria-hidden="true">/ 07</span></span>
+                        <span>THINK · MOVE FAST</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--math" aria-hidden="true">
+                            <svg class="game-library-symbol" viewBox="0 0 120 120" focusable="false">
+                                <rect x="22" y="12" width="76" height="96" rx="14"></rect>
+                                <rect class="game-symbol-display" x="33" y="23" width="54" height="24" rx="5"></rect>
+                                <path class="game-symbol-primary" d="M47 35h9m-4.5-4.5v9"></path>
+                                <path class="game-symbol-secondary" d="M69 35h9"></path>
+                                <circle cx="41" cy="63" r="4"></circle>
+                                <circle cx="60" cy="63" r="4"></circle>
+                                <circle cx="79" cy="63" r="4"></circle>
+                                <circle cx="41" cy="81" r="4"></circle>
+                                <path class="game-symbol-secondary" d="M56 81h8m-4-4v8"></path>
+                                <path class="game-symbol-primary" d="M74 81h10"></path>
+                                <path d="M41 96h38"></path>
+                            </svg>
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">MIND & REFLEX</span>
+                            <span class="game-library-title">Math Battle</span>
+                            <span class="game-library-description">Challenge your mind. Calculate faster. Claim victory.</span>
+                            <span class="game-library-action">Play Math Battle <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--sudoku" href="{% url 'games:sudoku_start' %}">
+                    <span class="game-library-card-topline">
+                        <span>04 <span aria-hidden="true">/ 07</span></span>
+                        <span>SOLO · LOGIC PUZZLE</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--sudoku" aria-hidden="true">
+                            <svg class="game-library-symbol" viewBox="0 0 120 120" focusable="false">
+                                <rect x="14" y="14" width="92" height="92" rx="8"></rect>
+                                <path class="game-symbol-heavy-grid" d="M14 14h92v92H14zM44.7 14v92M75.3 14v92M14 44.7h92M14 75.3h92"></path>
+                                <text x="29" y="37">7</text>
+                                <text class="game-symbol-secondary" x="61" y="37">2</text>
+                                <text x="90" y="67">9</text>
+                                <text class="game-symbol-primary" x="29" y="97">4</text>
+                                <text x="61" y="67">5</text>
+                                <text x="90" y="97">1</text>
+                            </svg>
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">FIND YOUR FOCUS</span>
+                            <span class="game-library-title">Sudoku</span>
+                            <span class="game-library-description">Challenge your logic. Complete the grid. Master the numbers.</span>
+                            <span class="game-library-action">Play Sudoku <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--bagh" href="{% url 'games:bagh_mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>05 <span aria-hidden="true">/ 07</span></span>
+                        <span>STRATEGY · TURN-BASED</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--bagh" aria-hidden="true">
+                            <img src="{% static 'images/games/bagh-chal.svg' %}" alt="">
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">TIGERS & GOATS</span>
+                            <span class="game-library-title">Bagh-Chal</span>
+                            <span class="game-library-description">Place your goats or hunt them with tigers in this classic Nepali strategy game.</span>
+                            <span class="game-library-action">Play Bagh-Chal <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--dandi" href="{% url 'games:dandi_mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>06 <span aria-hidden="true">/ 07</span></span>
+                        <span>TIMING · FIELD & BAT</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--dandi" aria-hidden="true">
+                            <img src="{% static 'images/games/dandibiyo.svg' %}" alt="">
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">FLICK · STRIKE · SCORE</span>
+                            <span class="game-library-title">Dandibiyo</span>
+                            <span class="game-library-description">Master your timing, launch the biyo, and outscore your opponent in a Nepali classic.</span>
+                            <span class="game-library-action">Play Dandibiyo <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+                <a class="game-library-card game-library-card--bhurunge" href="{% url 'games:bhurunge_mode_selection' %}?new=1">
+                    <span class="game-library-card-topline">
+                        <span>07 <span aria-hidden="true">/ 07</span></span>
+                        <span>LOCAL · LONGEST SPIN WINS</span>
+                    </span>
+                    <span class="game-library-card-main">
+                        <span class="game-title-art game-title-art--bhurunge" aria-hidden="true">
+                            <img src="{% static 'images/games/bhurunge.svg' %}" alt="">
+                        </span>
+                        <span class="game-library-copy">
+                            <span class="game-library-eyebrow">NEPALI SPINNING-TOP GAME</span>
+                            <span class="game-library-title">Bhurunge</span>
+                            <span class="game-library-description">Launch your Bhurung and outspin Player 2. The top spinning longest wins.</span>
+                            <span class="game-library-action">Play Bhurunge <span aria-hidden="true">→</span></span>
+                        </span>
+                    </span>
+                </a>
+            </div>
+        </section>
+    </section>
+{% endblock %}

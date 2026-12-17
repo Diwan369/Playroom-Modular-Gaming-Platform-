@@ -1,0 +1,109 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Choose Game Mode | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="games-page" aria-labelledby="mode-title">
+        <a class="games-back-link" href="{% url 'games:library' %}">← Games Library</a>
+        <p class="eyebrow">{{ game_title|upper }} · GAME MODE</p>
+        <h1 class="games-page-title" id="mode-title">Choose how to play</h1>
+        <p class="games-page-intro">Select a match mode. Your profile avatar will be used automatically.</p>
+
+        {% if error %}
+            <div class="form-errors game-form-errors" role="alert"><p>{{ error }}</p></div>
+        {% endif %}
+
+        {% if tournament_matches or game_tournaments %}
+            <section class="game-tournament-options" aria-labelledby="game-tournament-options-title">
+                <div>
+                    <p class="eyebrow">LIVE TOURNAMENTS</p>
+                    <h2 id="game-tournament-options-title">Play {{ game_title }} in the arena</h2>
+                    <p>Register for a live event or play your assigned fixture. Matches started below remain regular games.</p>
+                </div>
+                <div class="game-tournament-option-list">
+                    {% for match in tournament_matches %}
+                        <a class="game-tournament-option" href="{{ match.play_url }}">
+                            <span>
+                                <strong>{{ match.tournament.name }}</strong>
+                                <small>Round {{ match.round_number }} · vs {{ match.opponent_name }}</small>
+                            </span>
+                            <span aria-hidden="true">PLAY EVENT MATCH →</span>
+                        </a>
+                    {% endfor %}
+                </div>
+                {% if game_tournaments %}
+                    <div class="game-tournament-event-list">
+                        {% for tournament in game_tournaments %}
+                            {% if not tournament.has_ready_match %}
+                                <article class="game-tournament-event">
+                                    <div class="game-tournament-event-copy">
+                                        <strong>{{ tournament.name }}</strong>
+                                        <small>{{ tournament.registration_count }} / {{ tournament.max_players }} entrants</small>
+                                    </div>
+                                    {% if tournament.current_entry %}
+                                        {% if tournament.event_play_url %}
+                                            <a class="primary-button tournament-action" href="{{ tournament.event_play_url }}">Play event match</a>
+                                        {% else %}
+                                            <p class="game-tournament-event-status">
+                                                {% if tournament.bracket_started_at %}
+                                                    Bracket is live. Your next fixture will appear here when it is ready.
+                                                {% else %}
+                                                    You’re registered. The organizer will open the bracket after registration.
+                                                {% endif %}
+                                            </p>
+                                        {% endif %}
+                                    {% elif tournament.can_register %}
+                                        <form method="post" action="{% url 'games:tournament_register' tournament.slug %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="from_game" value="1">
+                                            <button class="primary-button tournament-action" type="submit">Register for event</button>
+                                        </form>
+                                    {% elif tournament.bracket_started_at %}
+                                        <p class="game-tournament-event-status">Registration is closed; the bracket is in progress.</p>
+                                    {% else %}
+                                        <p class="game-tournament-event-status">Registration is full.</p>
+                                    {% endif %}
+                                </article>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        <div class="game-mode-grid">
+            <form class="game-mode-form" method="post">
+                {% csrf_token %}
+                <button class="game-mode-card" type="submit" name="mode" value="pvp">
+                    <span class="game-mode-icon game-mode-icon--pvp" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" focusable="false">
+                            <circle cx="17" cy="16" r="6"></circle>
+                            <circle cx="33" cy="18" r="5"></circle>
+                            <path d="M5 39a12 12 0 0 1 24 0M28 29a10 10 0 0 1 15 9"></path>
+                        </svg>
+                    </span>
+                    <span class="game-mode-title">PLAYER VS PLAYER</span>
+                    <span class="game-mode-description">Two human players take turns on the same device.</span>
+                    <span class="game-mode-action">Continue to match →</span>
+                </button>
+            </form>
+            <form class="game-mode-form" method="post">
+                {% csrf_token %}
+                <button class="game-mode-card" type="submit" name="mode" value="pvai">
+                    <span class="game-mode-icon game-mode-icon--pvai" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" focusable="false">
+                            <rect x="7" y="9" width="34" height="28" rx="8"></rect>
+                            <path d="M17 20v6m-3-3h6m11-2h.1m5 5h.1M17 32h14"></path>
+                        </svg>
+                    </span>
+                    <span class="game-mode-title">PLAYER VS AI</span>
+                    <span class="game-mode-description">Play a solo match against a computer opponent.</span>
+                    <span class="game-mode-action">Choose AI difficulty →</span>
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

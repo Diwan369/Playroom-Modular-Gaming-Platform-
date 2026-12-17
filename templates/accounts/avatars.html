@@ -1,0 +1,37 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Avatars | PLAYROOM{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/public-pages.css' %}?v=3">{% endblock %}
+{% block layout_modifier %}page-layout--public{% endblock %}
+
+{% block content %}
+    <section class="public-page" aria-labelledby="avatars-title">
+        <p class="eyebrow">CHOOSE YOUR CHAMPION</p>
+        <h1 id="avatars-title">Avatars</h1>
+        <p class="public-page-intro">Every PLAYROOM avatar has a personality of its own. Pick a ready-made champion or add a custom avatar after you create an account.</p>
+
+        <div class="avatar-gallery">
+            {% for character in characters %}
+                <article class="avatar-card">
+                    <div class="avatar-card-art">
+                        <img src="{{ character.image.url }}" alt="{{ character.name }} avatar">
+                    </div>
+                    <div class="avatar-card-copy">
+                        <p class="avatar-card-name">{{ character.name }}</p>
+                        <p class="avatar-card-description">{{ character.description }}</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <aside class="custom-avatar-callout">
+            <div>
+                <p class="eyebrow">MAKE IT YOURS</p>
+                <h2>Want a custom avatar?</h2>
+                <p>Additional custom avatars can be added to PLAYROOM. Upload an image from your account to play with a look that is uniquely yours.</p>
+            </div>
+            <a class="primary-button" href="{% url 'accounts:signup' %}">Create an account</a>
+        </aside>
+    </section>
+{% endblock %}

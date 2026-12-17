@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Log in | PLAYROOM{% endblock %}
+{% block body_modifier %}auth-page auth-page--login{% endblock %}
+{% block layout_modifier %}page-layout--login{% endblock %}
+
+{% block content %}
+    <form method="post" class="auth-page-form auth-page-form--login">
+        {% csrf_token %}
+        {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
+        {% include 'accounts/components/auth_avatar_picker.html' %}
+
+        <div class="login-stage">
+            <section class="login-showcase" aria-label="Your PLAYROOM champion">
+                <div class="login-avatar-art">
+                    <span class="login-art-orbit login-art-orbit--one" aria-hidden="true"></span>
+                    <span class="login-art-orbit login-art-orbit--two" aria-hidden="true"></span>
+                    <span class="login-art-label"><i aria-hidden="true"></i> YOUR CHAMPION</span>
+                    <img
+                        class="login-avatar-echo"
+                        src="{{ characters.0.image.url }}"
+                        width="768"
+                        height="1152"
+                        alt=""
+                        aria-hidden="true"
+                        data-avatar-preview-echo
+                    >
+                    <img
+                        class="avatar-motion avatar-animation-idle"
+                        src="{{ characters.0.image.url }}"
+                        width="768"
+                        height="1152"
+                        alt="{{ characters.0.name }} avatar preview"
+                        data-avatar-preview
+                    >
+                    <div class="login-art-caption">
+                        <h1>Ready to play?</h1>
+                        <p>Your next game is waiting.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="auth-card" aria-labelledby="page-title">
+                <p class="eyebrow">WELCOME BACK</p>
+                <h2 id="page-title">Log in to Playroom<span class="title-period">.</span></h2>
+                <p class="card-intro">Your gateway to modular gaming. Play your way.</p>
+
+                <div class="auth-form">
+                    <div class="field">
+                        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        <div class="field-errors" id="username-errors" aria-live="polite">
+                            {% for error in form.username.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <div class="password-control">
+                            {{ form.password }}
+                            <button class="password-toggle" type="button" aria-label="Show password" aria-controls="{{ form.password.id_for_label }}" aria-pressed="false" data-password-toggle>Show</button>
+                        </div>
+                        <div class="field-errors" id="password-errors" aria-live="polite">
+                            {% for error in form.password.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="checkbox-label" for="{{ form.remember_me.id_for_label }}">
+                            {{ form.remember_me }}
+                            <span>{{ form.remember_me.label }}</span>
+                        </label>
+                        <a class="forgot-link" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+                    </div>
+
+                    <button class="primary-button" type="submit">Sign in</button>
+                </div>
+
+                <p class="auth-switch">New to PLAYROOM? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+                {% for message in messages %}
+                    {% if message.extra_tags == 'toast' %}
+                        <div class="message message-{{ message.level_tag }} login-logout-notification" role="status" aria-live="polite">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            </section>
+        </div>
+    </form>
+{% endblock %}

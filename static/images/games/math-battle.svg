@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Dimensional mathematical battle</title>
+  <desc id="desc">Stone symbols and gold numbers arranged on layered wooden stands under studio light.</desc>
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".38" r=".8"><stop stop-color="#25314d"/><stop offset=".58" stop-color="#101727"/><stop offset="1" stop-color="#080b12"/></radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fffdf1"/><stop offset=".35" stop-color="#d9d2bf"/><stop offset=".7" stop-color="#aaa38f"/><stop offset="1" stop-color="#eee8d8"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a6"/><stop offset=".35" stop-color="#c99a36"/><stop offset=".75" stop-color="#78501c"/><stop offset="1" stop-color="#dcb96a"/></linearGradient>
+    <linearGradient id="plinth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a06d3d"/><stop offset=".35" stop-color="#503120"/><stop offset=".7" stop-color="#211711"/><stop offset="1" stop-color="#8a5a32"/></linearGradient>
+    <pattern id="wood" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 12q18-8 36 0M0 28q18-8 36 0" fill="none" stroke="#d3a66a" stroke-opacity=".12" stroke-width="2"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#000" flood-opacity=".72"/></filter>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <ellipse cx="488" cy="458" rx="390" ry="50" fill="#000" opacity=".7"/>
+  <g filter="url(#shadow)">
+    <path d="M118 407 406 356 842 405 534 472Z" fill="url(#plinth)" stroke="#c59c5d" stroke-width="3"/>
+    <path d="M118 407V446L534 499V472Z" fill="#211711"/>
+    <path d="M534 472 842 405V444L534 499Z" fill="#392318"/>
+    <path d="M118 407 406 356 842 405 534 472Z" fill="url(#wood)" opacity=".7"/>
+  </g>
+  <g filter="url(#shadow)" fill="url(#stone)" stroke="#f8f1dc" stroke-width="3">
+    <path d="M228 269h96v56h-96zm0 56h96v47h-96zm48-112h48v112h-48z"/>
+  </g>
+  <g filter="url(#shadow)" fill="url(#gold)" stroke="#f5dda0" stroke-width="3">
+    <path d="M370 212h42v42h42v42h-42v42h-42v-42h-42v-42h42Z"/>
+    <path d="M510 306h110v42H510Z"/>
+    <path d="M510 228h110v42H510Z"/>
+  </g>
+  <g filter="url(#shadow)" fill="url(#stone)" stroke="#f8f1dc" stroke-width="3">
+    <path d="M650 242c0-61 28-93 74-93 45 0 67 29 67 70 0 59-41 89-82 121h84v48H640v-42c66-52 104-82 104-122 0-14-7-24-19-24-15 0-23 15-23 42Z"/>
+  </g>
+  <g transform="translate(504 172)" fill="url(#gold)" filter="url(#shadow)">
+    <circle r="21"/><circle cx="78" r="21"/>
+  </g>
+  <g fill="#f2c968"><circle cx="186" cy="118" r="3"/><circle cx="755" cy="112" r="2"/><circle cx="833" cy="247" r="3"/><circle cx="104" cy="315" r="2"/></g>
+</svg>

@@ -1,0 +1,50 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Tic-Tac-Toe | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="gameplay-page" aria-labelledby="game-title">
+        <div class="gameplay-topbar">
+            <a class="games-back-link" href="{% url 'games:library' %}">← Back to Games</a>
+            <p class="eyebrow">
+                {% if mode == 'pvai' %}PLAYER VS AI · {{ difficulty_label|upper }}{% else %}LOCAL PLAYER VS PLAYER{% endif %}
+            </p>
+        </div>
+        <h1 class="games-page-title gameplay-title" id="game-title">Tic-Tac-Toe</h1>
+
+        {% if messages %}
+            <div class="game-message-list" aria-live="polite">
+                {% for message in messages %}<p class="game-message" role="alert">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="gameplay-layout">
+            <aside class="gameplay-players" aria-label="Players and score">
+                {% include 'games/components/player_panel.html' with player=players.X %}
+                {% include 'games/components/player_panel.html' with player=players.O %}
+                <section class="game-score-card" aria-label="Score">
+                    <h2>Match score</h2>
+                    <p><span>{{ players.X.name }}</span><strong>{{ scores.X|default:0 }}</strong></p>
+                    <p><span>{{ players.O.name }}</span><strong>{{ scores.O|default:0 }}</strong></p>
+                    <p><span>Draws</span><strong>{{ scores.draws|default:0 }}</strong></p>
+                </section>
+            </aside>
+
+            <div class="gameplay-board-wrap">
+                <p class="game-turn-indicator" aria-live="polite">
+                    <span class="turn-mark turn-mark--{{ game.current_player|lower }}">{{ game.current_player }}</span>
+                    <span>{{ current_player.name }}’s turn</span>
+                </p>
+                {% include 'games/components/board.html' with interactive=True %}
+                <p class="game-board-hint">Choose an empty square to place your mark.</p>
+                <form class="gameplay-restart-form" method="post" action="{% url 'games:play_again' %}">
+                    {% csrf_token %}
+                    <button class="secondary-button" type="submit">Restart Match</button>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}

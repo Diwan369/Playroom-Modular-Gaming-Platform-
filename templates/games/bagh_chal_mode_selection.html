@@ -1,0 +1,52 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Choose Bagh-Chal Mode | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=1">{% endblock %}
+
+{% block content %}
+    <section class="games-page" aria-labelledby="bagh-mode-title">
+        <a class="games-back-link" href="{% url 'games:library' %}">← Games Library</a>
+        <p class="eyebrow">BAGH-CHAL · GAME MODE</p>
+        <h1 class="games-page-title" id="bagh-mode-title">Choose how to play</h1>
+        <p class="games-page-intro">Tigers capture goats. Goats surround all four tigers. Choose a local opponent or challenge the AI.</p>
+
+        {% if error %}
+            <div class="form-errors game-form-errors" role="alert"><p>{{ error }}</p></div>
+        {% endif %}
+
+        <div class="game-mode-grid">
+            <form class="game-mode-form" method="post">
+                {% csrf_token %}
+                <button class="game-mode-card" type="submit" name="mode" value="pvp">
+                    <span class="game-mode-icon" aria-hidden="true">♞</span>
+                    <span class="game-mode-title">PLAYER VS PLAYER</span>
+                    <span class="game-mode-description">Two players take turns on the same device. Player 1 plays Tigers; Player 2 plays Goats.</span>
+                    <span class="game-mode-action">Continue to match →</span>
+                </button>
+            </form>
+            <form class="game-mode-form bagh-pvai-form" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="mode" value="pvai">
+                <fieldset class="bagh-side-options">
+                    <legend>PLAYER VS AI · CHOOSE YOUR SIDE</legend>
+                    <label>
+                        <input type="radio" name="human_side" value="T" required>
+                        <span>Tigers</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="human_side" value="G" required>
+                        <span>Goats</span>
+                    </label>
+                </fieldset>
+                <button class="game-mode-card" type="submit">
+                    <span class="game-mode-icon" aria-hidden="true">AI</span>
+                    <span class="game-mode-title">PLAYER VS AI</span>
+                    <span class="game-mode-description">Choose your side, then select Easy, Medium or Hard.</span>
+                    <span class="game-mode-action">Choose AI difficulty →</span>
+                </button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

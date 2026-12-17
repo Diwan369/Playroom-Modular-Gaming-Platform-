@@ -1,0 +1,28 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Games | PLAYROOM{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/public-pages.css' %}?v=3">{% endblock %}
+{% block layout_modifier %}page-layout--public page-layout--games{% endblock %}
+
+{% block content %}
+    <section class="public-page public-games-page" aria-labelledby="public-games-title">
+        <p class="eyebrow">PLAYROOM ARCADE</p>
+        <h1 id="public-games-title">Choose your game.</h1>
+        <p class="public-page-intro">Explore every game in the PLAYROOM library. Log in to save progress, use your avatar, and start playing.</p>
+
+        <div class="game-library-grid">
+            {% for game in games %}
+                <article class="game-library-card">
+                    <span class="game-title-art {{ game.art_class }}" aria-hidden="true">{{ game.art }}</span>
+                    <span class="game-library-copy">
+                        <span class="game-library-eyebrow">{{ game.eyebrow }}</span>
+                        <span class="game-library-title">{{ game.name }}</span>
+                        <span class="game-library-description">{{ game.description }}</span>
+                        <a class="game-library-action" href="{% url 'accounts:login' %}?next={{ game.play_url|urlencode }}">Play it now <span aria-hidden="true">→</span></a>
+                    </span>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

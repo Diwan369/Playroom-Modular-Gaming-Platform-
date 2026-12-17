@@ -1,0 +1,155 @@
+<section class="tournament-leaderboard" aria-labelledby="leaderboard-title">
+    <header class="tournament-leaderboard-header">
+        <p class="eyebrow">GLOBAL PLAYER RANKINGS</p>
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <p>Compare your PlayCoins balance overall or the PlayCoins earned in each game. Per-game ties are ranked by wins, then completed matches.</p>
+    </header>
+
+    <section class="leaderboard-self-rank" aria-live="polite">
+        {% if current_rank %}
+            <p>Your overall rank <strong>#{{ current_rank }}</strong></p>
+        {% else %}
+            <p>Choose a preset or custom avatar to appear on the leaderboard.</p>
+        {% endif %}
+        <span>Your balance: <strong>{{ current_balance }} PlayCoins</strong></span>
+    </section>
+
+    <div class="section-switcher leaderboard-switcher" data-section-switcher>
+        <div class="section-navigation leaderboard-navigation" role="tablist" aria-label="Leaderboard categories">
+            <button class="section-nav-link is-active" id="leaderboard-coins-tab" type="button" role="tab" aria-selected="true" aria-controls="leaderboard-coins" aria-label="Overall PlayCoins" title="Overall PlayCoins" tabindex="0">
+                <span>PlayCoins</span>
+            </button>
+            {% for board in game_leaderboards %}
+                <button class="section-nav-link" id="leaderboard-{{ board.slug }}-tab" type="button" role="tab" aria-selected="false" aria-controls="leaderboard-{{ board.slug }}" aria-label="{{ board.label }}" title="{{ board.label }}" tabindex="-1">
+                    <span>{{ board.label }}</span>
+                </button>
+            {% endfor %}
+        </div>
+
+        <section id="leaderboard-coins" class="section-tab-panel leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-coins-tab" tabindex="0">
+            {% if profiles %}
+                <div class="leaderboard-table-wrap">
+                    <table class="leaderboard-table">
+                        <caption class="visually-hidden">PLAYROOM players ranked by current PlayCoins balance</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Rank</th>
+                                <th scope="col">Player</th>
+                                <th scope="col">Current PlayCoins</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in profiles %}
+                                <tr class="{% if entry.is_first %}leaderboard-row--first{% elif entry.is_top_three %}leaderboard-row--top{% endif %}{% if entry.is_current_user %} is-current-user{% endif %}">
+                                    <td>
+                                        <span class="leaderboard-rank">
+                                            {% if entry.is_first %}{{ entry.rank }} · TOP
+                                            {% else %}{{ entry.rank }}{% endif %}
+                                        </span>
+                                    </td>
+                                    <th scope="row">
+                                        <span class="leaderboard-player">
+                                            <img
+                                                {% if entry.custom_avatar %}
+                                                    src="{{ entry.custom_avatar.url }}"
+                                                    class="avatar-motion avatar-animation-{{ entry.avatar_animation }}"
+                                                {% else %}
+                                                    src="{{ entry.character.image.url }}"
+                                                {% endif %}
+                                                width="768"
+                                                height="1152"
+                                                alt="{{ entry.user.username }} profile avatar"
+                                                loading="lazy"
+                                                decoding="async"
+                                            >
+                                            <span>
+                                                <strong>{{ entry.user.username }}</strong>
+                                                {% if entry.is_current_user %}<small>You</small>{% endif %}
+                                            </span>
+                                        </span>
+                                    </th>
+                                    <td class="leaderboard-balance">{{ entry.playcoins }} <span>PlayCoins</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="profile-empty-state leaderboard-empty-state">
+                    <h2>No ranked players yet</h2>
+                    <p>Players appear here once they have chosen a profile avatar.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        {% for board in game_leaderboards %}
+            <section id="leaderboard-{{ board.slug }}" class="section-tab-panel leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-{{ board.slug }}-tab" tabindex="0" hidden>
+                <div class="leaderboard-self-rank" aria-live="polite">
+                    {% if board.current_rank %}
+                        <p>Your {{ board.label }} rank <strong>#{{ board.current_rank }}</strong></p>
+                    {% else %}
+                        <p>Complete a {{ board.label }} match to appear in this ranking.</p>
+                    {% endif %}
+                    <span>You earned <strong>{{ board.current_coins }} PlayCoins</strong> in {{ board.label }}</span>
+                </div>
+                {% if board.profiles %}
+                    <div class="leaderboard-table-wrap">
+                        <table class="leaderboard-table">
+                            <caption class="visually-hidden">PLAYROOM players ranked by PlayCoins earned in {{ board.label }}</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Rank</th>
+                                    <th scope="col">Player</th>
+                                    <th scope="col">Coins earned</th>
+                                    <th scope="col">Wins</th>
+                                    <th scope="col">Matches</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in board.profiles %}
+                                    <tr class="{% if entry.is_first %}leaderboard-row--first{% elif entry.is_top_three %}leaderboard-row--top{% endif %}{% if entry.is_current_user %} is-current-user{% endif %}">
+                                        <td>
+                                            <span class="leaderboard-rank">
+                                                {% if entry.is_first %}{{ entry.rank }} · TOP
+                                                {% else %}{{ entry.rank }}{% endif %}
+                                            </span>
+                                        </td>
+                                        <th scope="row">
+                                            <span class="leaderboard-player">
+                                                <img
+                                                    {% if entry.custom_avatar %}
+                                                        src="{{ entry.custom_avatar.url }}"
+                                                        class="avatar-motion avatar-animation-{{ entry.avatar_animation }}"
+                                                    {% else %}
+                                                        src="{{ entry.character.image.url }}"
+                                                    {% endif %}
+                                                    width="768"
+                                                    height="1152"
+                                                    alt="{{ entry.user.username }} profile avatar"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                >
+                                                <span>
+                                                    <strong>{{ entry.user.username }}</strong>
+                                                    {% if entry.is_current_user %}<small>You</small>{% endif %}
+                                                </span>
+                                            </span>
+                                        </th>
+                                        <td class="leaderboard-balance">{{ entry.coins_earned }} <span>PlayCoins</span></td>
+                                        <td>{{ entry.wins }}</td>
+                                        <td>{{ entry.matches_played }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="profile-empty-state leaderboard-empty-state">
+                        <h3>No {{ board.label }} results yet</h3>
+                        <p>Completed {{ board.label }} matches will create the first ranking.</p>
+                    </div>
+                {% endif %}
+            </section>
+        {% endfor %}
+    </div>
+</section>

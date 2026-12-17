@@ -1,0 +1,87 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | PLAYROOM{% endblock %}
+{% block header_modifier %} site-header--dashboard{% endblock %}
+{% block layout_modifier %}page-layout--account-sections{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/account-sections.css' %}?v=13">{% endblock %}
+
+{% block content %}
+    <section class="dashboard-page" aria-labelledby="page-title">
+        <header class="dashboard-welcome">
+            <div>
+                <p class="eyebrow">WELCOME BACK, {{ request.user.username }}</p>
+                <h1 id="page-title">Are you ready for your next challenge?</h1>
+                <p class="dashboard-welcome-stats">
+                    Rank <strong>#{{ leaderboard_rank|default:"—" }}</strong>
+                    <span aria-hidden="true">·</span> {{ wallet.balance }} PlayCoins
+                    <span aria-hidden="true">·</span> {{ games_played }} Games Played
+                    <span aria-hidden="true">·</span> {{ games_available }} Games Available
+                </p>
+            </div>
+            <div class="dashboard-welcome-avatar" aria-hidden="true">
+                {% if profile.custom_avatar %}
+                    <img class="avatar-motion avatar-animation-{{ profile.avatar_animation }}" src="{{ profile.custom_avatar.url }}" alt="" fetchpriority="high">
+                {% else %}
+                    <img class="avatar-motion avatar-animation-{{ profile.avatar_animation }}" src="{{ character.image.url }}" width="768" height="1152" alt="" fetchpriority="high">
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="dashboard-content-grid">
+            <section class="dashboard-library" aria-labelledby="library-title">
+                <header class="dashboard-section-heading">
+                    <div>
+                        <p class="eyebrow">PLAYROOM ARCADE</p>
+                        <h2 id="library-title">Games Library</h2>
+                        <p>Choose a game to begin. Your next favorite is one click away.</p>
+                    </div>
+                    <a class="text-link" href="{% url 'games:library' %}">View all games <span aria-hidden="true">→</span></a>
+                </header>
+                <div class="dashboard-game-grid">
+                    {% for game in public_games|slice:":4" %}
+                        <a class="dashboard-game-card" href="{{ game.play_url }}">
+                            <span class="dashboard-game-mark" aria-hidden="true">{{ game.art }}</span>
+                            <span><small>{{ game.eyebrow }}</small><strong>{{ game.name }}</strong><span>{{ game.description }}</span></span>
+                            <span class="dashboard-game-action">Play now →</span>
+                        </a>
+                    {% empty %}
+                        <p>No games are available right now.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <aside class="dashboard-sidebar">
+                <section class="dashboard-side-card dashboard-player-card" aria-labelledby="player-stats-title">
+                    <p class="eyebrow">ACTIVE AVATAR &amp; USER STATS</p>
+                    <div class="dashboard-player-identity">
+                        <span class="dashboard-player-avatar">
+                            {% if profile.custom_avatar %}
+                                <img src="{{ profile.custom_avatar.url }}" alt="">
+                            {% else %}
+                                <img src="{{ character.image.url }}" width="768" height="1152" alt="">
+                            {% endif %}
+                        </span>
+                        <div>
+                            <h2 id="player-stats-title">{{ request.user.username }} · {{ avatar_name }}</h2>
+                            <p>{{ avatar_description }}</p>
+                            <p>{{ wallet.balance }} PlayCoins</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-stat-row">
+                        <span>Games played<strong>{{ games_played }}</strong></span>
+                        <span>Win rate<strong>{{ win_rate }}%</strong></span>
+                        <span>Wins<strong>{{ wins }}</strong></span>
+                    </div>
+                </section>
+                <section class="dashboard-side-card" aria-labelledby="dashboard-leaderboard-title">
+                    <p class="eyebrow">GLOBAL LEADERBOARD</p>
+                    <h2 id="dashboard-leaderboard-title">Your standing</h2>
+                    <p class="dashboard-rank-line">Rank <strong>#{{ leaderboard_rank|default:"—" }}</strong></p>
+                    <p class="muted-copy">Climb the rankings by playing and earning PlayCoins.</p>
+                    <a class="text-link" href="{% url 'games:tournaments' %}#leaderboard">Open leaderboard →</a>
+                </section>
+            </aside>
+        </div>
+    </section>
+{% endblock %}

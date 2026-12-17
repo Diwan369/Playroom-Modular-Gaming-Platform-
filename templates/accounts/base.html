@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <title>{% block title %}PLAYROOM{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/playroom-mark.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}?v=9">
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/playroom-theme.css' %}?v=35">
+    <script src="{% static 'js/password-toggle.js' %}" defer></script>
+    <script src="{% static 'js/theme-toggle.js' %}?v=3" defer></script>
+    <script src="{% static 'js/avatar-editor.js' %}?v=7" defer></script>
+    <script src="{% static 'js/message-toasts.js' %}?v=2" defer></script>
+</head>
+<body class="{% block body_modifier %}{% endblock %}">
+    <div class="auth-shell">
+        <header class="site-header{% block header_modifier %}{% endblock %}">
+            <div class="site-header-left">
+                <a class="brand" href="{% url 'home' %}" aria-label="PLAYROOM home">
+                    <span class="brand-symbol" aria-hidden="true"><img src="{% static 'images/brand/playroom-mark.svg' %}" alt=""></span>
+                    <span class="brand-wordmark">
+                        <span class="brand-name">PLAYROOM<img class="brand-nepal-flag" src="{% static 'images/brand/Nepal flag.png' %}" alt="" aria-hidden="true"></span>
+                        <span class="brand-tagline">MODULAR GAMING PLATFORM</span>
+                    </span>
+                </a>
+                {% if request.user.is_authenticated %}
+                    <nav class="primary-navigation" aria-label="Main navigation">
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}" href="{% url 'accounts:dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'library' %} is-active{% endif %}" href="{% url 'games:library' %}"{% if request.resolver_match.url_name == 'library' %} aria-current="page"{% endif %}>Games Library</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'tournaments' %} is-active{% endif %}" href="{% url 'games:tournaments' %}"{% if request.resolver_match.url_name == 'tournaments' %} aria-current="page"{% endif %}>Tournaments</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'history' %} is-active{% endif %}" href="{% url 'accounts:history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>History</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'about' %} is-active{% endif %}" href="{% url 'accounts:about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About</a>
+                    </nav>
+                {% else %}
+                    <nav class="primary-navigation primary-navigation--guest" aria-label="Main navigation">
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'public_games' %} is-active{% endif %}" href="{% url 'games:public_games' %}"{% if request.resolver_match.url_name == 'public_games' %} aria-current="page"{% endif %}>Games</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'avatars' %} is-active{% endif %}" href="{% url 'accounts:avatars' %}"{% if request.resolver_match.url_name == 'avatars' %} aria-current="page"{% endif %}>Avatars</a>
+                        <a class="primary-navigation-link{% if request.resolver_match.url_name == 'about' %} is-active{% endif %}" href="{% url 'accounts:about' %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>About us</a>
+                    </nav>
+                {% endif %}
+            </div>
+            <div class="header-actions{% if not request.user.is_authenticated %} header-actions--guest{% endif %}">
+                {% if request.user.is_authenticated %}
+                    <div class="account-menu-container">
+                        <button
+                            class="account-avatar-trigger"
+                            type="button"
+                            data-account-menu-trigger
+                            aria-controls="account-menu"
+                            aria-expanded="false"
+                            aria-label="Open account menu for {{ request.user.username }}"
+                        >
+                            <span class="account-avatar" aria-hidden="true">
+                                {% if request.user.playroom_profile.custom_avatar %}
+                                    <img
+                                        src="{{ request.user.playroom_profile.custom_avatar.url }}"
+                                        alt=""
+                                    >
+                                {% elif request.user.playroom_profile.avatar %}
+                                    <img
+                                        src="{{ request.user.playroom_profile.avatar.image.url }}"
+                                        alt=""
+                                    >
+                                {% else %}
+                                    {{ request.user.username|first|upper }}
+                                {% endif %}
+                            </span>
+                        </button>
+                        <div class="account-menu" id="account-menu" data-account-menu aria-labelledby="account-menu-heading" hidden>
+                            <div class="account-menu-heading">
+                                <p class="account-menu-label" id="account-menu-heading">SIGNED IN AS</p>
+                                <p class="account-menu-user">
+                                    <span class="account-menu-user-name">{{ request.user.username }}</span>
+                                    <span class="account-menu-status" aria-hidden="true"></span>
+                                </p>
+                            </div>
+                            <a class="account-menu-item account-menu-profile" href="{% url 'accounts:profile' %}">
+                                <span class="account-menu-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" focusable="false">
+                                        <circle cx="12" cy="8" r="4"></circle>
+                                        <path d="M4.5 21v-1.5a7.5 7.5 0 0 1 15 0V21"></path>
+                                    </svg>
+                                </span>
+                                <span>Profile</span>
+                                <svg class="account-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="m9 5 7 7-7 7"></path>
+                                </svg>
+                            </a>
+                            {% if request.user.is_staff %}
+                                <a class="account-menu-item" href="{% url 'admin:index' %}">
+                                    <span class="account-menu-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" focusable="false">
+                                            <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"></path>
+                                            <circle cx="12" cy="12" r="4"></circle>
+                                        </svg>
+                                    </span>
+                                    <span>Admin panel</span>
+                                    <svg class="account-menu-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="m9 5 7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            <div class="account-menu-theme-row">
+                                <span class="account-menu-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" focusable="false">
+                                        <circle cx="12" cy="12" r="4"></circle>
+                                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"></path>
+                                    </svg>
+                                </span>
+                                <span class="account-menu-theme-label">Theme</span>
+                                <button class="header-theme-toggle account-menu-theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+                                <span class="theme-toggle-thumb" aria-hidden="true">
+                                    <svg viewBox="0 0 20 20" focusable="false">
+                                        <circle cx="10" cy="10" r="3.5"></circle>
+                                        <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4m9.2 9.2L16 16M16 4l-1.4 1.4m-9.2 9.2L4 16"></path>
+                                    </svg>
+                                </span>
+                                </button>
+                            </div>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button class="account-menu-item account-menu-logout" type="submit">
+                                    <span class="account-menu-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" focusable="false">
+                                            <path d="M10 17l5-5-5-5m5 5H3"></path>
+                                            <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+                                        </svg>
+                                    </span>
+                                    <span>Log out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <button class="header-theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" aria-pressed="false" title="Switch to light theme">
+                        <span class="theme-toggle-thumb" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" focusable="false">
+                                <circle cx="10" cy="10" r="3.5"></circle>
+                                <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4m9.2 9.2L16 16M16 4l-1.4 1.4m-9.2 9.2L4 16"></path>
+                            </svg>
+                        </span>
+                    </button>
+                    <a class="header-action-link{% if request.resolver_match.url_name == 'login' %} is-current{% endif %}" href="{% url 'accounts:login' %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>Log in</a>
+                    <a class="header-action-link header-action-link--primary{% if request.resolver_match.url_name == 'signup' %} is-current{% endif %}" href="{% url 'accounts:signup' %}"{% if request.resolver_match.url_name == 'signup' %} aria-current="page"{% endif %}>Create account</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="page-layout {% block layout_modifier %}{% endblock %}">
+
+                <div class="page-content">
+                    {% for message in messages %}
+                        {% if 'welcome-toast' in message.tags %}
+                            <div class="message message-{{ message.level_tag }} message--toast" data-toast-message role="status" aria-live="polite">{{ message }}</div>
+                        {% elif 'toast' not in message.tags %}
+                            <div class="messages" aria-live="polite">
+                                <div class="message message-{{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+                                    {{ message }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <span></span><span>© 2026 PLAYROOM<img class="footer-nepal-flag" src="{% static 'images/brand/Nepal flag.png' %}" alt="" aria-hidden="true">. All rights reserved.</span>
+        </footer>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

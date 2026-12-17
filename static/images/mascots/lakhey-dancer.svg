@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" role="img" aria-labelledby="title description">
+  <title id="title">Joyful Lakhey-inspired dancer</title>
+  <desc id="description">A joyful red festival mask with a teal-and-gold costume, dancing with both arms open.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 260c-22-10-39-27-52-52l-20-36 19-13 29 34c13 15 26 24 45 29Z" fill="#0F766E" stroke="#312E81" stroke-width="5"/>
+    <path d="M52 174c-12 1-21-3-26-12l-12-20c-3-6 3-10 8-6l11 9-11-20c-3-6 4-11 9-6l14 18-5-21c-1-6 6-9 10-4l8 23 1-16c1-6 8-7 10-1l1 28c0 13-7 22-18 28Z" fill="#FFFDF7" stroke="#312E81" stroke-width="4"/>
+
+    <path d="M195 257c23-4 39-17 53-39l22-35-18-15-32 31c-14 13-27 20-46 22Z" fill="#B91C1C" stroke="#312E81" stroke-width="5"/>
+    <path d="M255 187c10-6 14-16 12-28l-4-22c-1-6-8-6-9 0l-1 14-5-24c-1-7-9-6-10 1l2 24-8-18c-3-6-9-3-9 3l6 23-10-11c-4-4-10 1-7 7l13 24c6 11 17 15 30 7Z" fill="#FFFDF7" stroke="#312E81" stroke-width="4"/>
+
+    <path d="M94 250c15-18 35-27 57-27 24 0 47 11 60 30 21 31 26 83 26 153H63c2-74 7-126 31-156Z" fill="#312E81" stroke="#1F2937" stroke-width="5"/>
+    <path d="M88 270c19 15 40 22 63 22 24 0 46-8 63-23l10 25c-18 17-44 27-73 27-27 0-52-9-71-25Z" fill="#0F766E" stroke="#F59E0B" stroke-width="4"/>
+    <path d="m102 321 48 20 48-20 17 30-65 27-65-27Z" fill="#B91C1C" stroke="#F59E0B" stroke-width="4"/>
+    <path d="m128 347 22 9 22-9-22 31Z" fill="#FFFDF7" stroke="#312E81" stroke-width="3"/>
+    <path d="M83 379h134" fill="none" stroke="#F59E0B" stroke-width="5"/>
+    <path d="M101 392h19m60 0h19" fill="none" stroke="#FFFDF7" stroke-width="6"/>
+    <path d="m107 283 13 9-13 9-13-9Zm87 0 13 9-13 9-13-9Z" fill="#F59E0B"/>
+
+    <path d="M151 43c14-24 31-19 35 6 18-20 37-10 30 16 22-9 34 9 18 28 19 3 23 23 4 35 12 12 6 29-15 33H76c-19-9-20-28-3-40-18-12-11-30 9-34-8-22 7-37 27-28 2-26 21-33 38-11 1-21 12-28 13-5Z" fill="#F59E0B" stroke="#312E81" stroke-width="5"/>
+    <path d="M150 57c16-16 27-9 26 10 18-15 30-7 22 14 18-6 27 9 13 23 15 7 13 19 0 27H86c-13-10-11-22 3-29-11-15-3-27 13-23-4-20 9-26 22-10 5-18 18-18 25-3 3-19 16-19 19 0Z" fill="#0F766E" stroke="#FFFDF7" stroke-width="3"/>
+    <path d="M95 112c-10-12-23-7-22 7 0 8 7 15 18 17m115-24c10-12 23-7 22 7 0 8-7 15-18 17" fill="#F59E0B" stroke="#312E81" stroke-width="4"/>
+    <circle cx="78" cy="132" r="7" fill="#B91C1C" stroke="#FFFDF7" stroke-width="3"/>
+    <circle cx="222" cy="132" r="7" fill="#B91C1C" stroke="#FFFDF7" stroke-width="3"/>
+
+    <path d="M105 91 109 57l25 23 16-38 17 38 25-23 3 34Z" fill="#F59E0B" stroke="#312E81" stroke-width="4"/>
+    <path d="M111 93h78v14h-78Z" fill="#B91C1C" stroke="#312E81" stroke-width="4"/>
+    <path d="M144 60h12v18h-12Z" fill="#0F766E"/>
+    <path d="M150 62 157 69 150 76 143 69Z" fill="#FFFDF7" stroke="#312E81" stroke-width="2"/>
+
+    <path d="M92 111c8-21 25-30 59-30s51 9 58 30l-5 70c-3 39-23 64-53 67-30-3-50-28-53-67Z" fill="#B91C1C" stroke="#312E81" stroke-width="5"/>
+    <path d="M101 121c12-9 25-10 39-4m21 0c14-6 27-5 39 4" fill="none" stroke="#F59E0B" stroke-width="7"/>
+    <path d="M104 137c11-14 28-14 41-2v18c-13 10-30 7-39-5Zm51-2c13-12 30-12 41 2l-2 11c-9 12-26 15-39 5Z" fill="#FFFDF7" stroke="#312E81" stroke-width="4"/>
+    <ellipse cx="128" cy="147" rx="8" ry="10" fill="#1F2937"/>
+    <ellipse cx="174" cy="147" rx="8" ry="10" fill="#1F2937"/>
+    <circle cx="130" cy="144" r="3" fill="#FFFDF7"/>
+    <circle cx="176" cy="144" r="3" fill="#FFFDF7"/>
+    <path d="m151 151-10 23c5 7 15 7 20 0Z" fill="#F59E0B" stroke="#312E81" stroke-width="3"/>
+    <path d="M108 184c13 22 27 31 42 33 15-2 30-11 42-33-2 28-18 46-42 48-24-2-40-20-42-48Z" fill="#1F2937" stroke="#F59E0B" stroke-width="4"/>
+    <path d="M122 198c9 9 18 13 28 14 10-1 19-5 28-14" fill="none" stroke="#FFFDF7" stroke-width="6"/>
+    <path d="M103 176c-14 3-16 17-5 23 8 4 15 0 21-7m72-16c14 3 16 17 5 23-8 4-15 0-21-7" fill="none" stroke="#F59E0B" stroke-width="6"/>
+    <circle cx="102" cy="169" r="4" fill="#FFFDF7"/>
+    <circle cx="198" cy="169" r="4" fill="#FFFDF7"/>
+    <path d="M114 235c13 10 25 15 37 15 13 0 26-5 38-15" fill="none" stroke="#FFFDF7" stroke-width="4"/>
+    <path d="M151 307v22m-10-11h20" fill="none" stroke="#F59E0B" stroke-width="4"/>
+  </g>
+</svg>

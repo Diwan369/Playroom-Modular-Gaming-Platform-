@@ -1,0 +1,67 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Dandibiyo | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/games.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<section
+    class="dandi-game"
+    data-dandi-game
+    data-phase="{{ state.phase }}"
+    data-action-url="{{ action_url }}"
+    data-result-url="{{ result_url }}"
+    data-ai-batting="{% if ai_batting %}true{% else %}false{% endif %}"
+    data-ai-fielding="{% if ai_fielding %}true{% else %}false{% endif %}"
+    data-distance="{{ state.active.distance|default_if_none:'0' }}"
+>
+    <header class="dandi-header">
+        <div>
+            <p class="eyebrow">DANDIBIYO · {{ mode|upper }}{% if difficulty_label %} · {{ difficulty_label|upper }}{% endif %}</p>
+            <h1>Dandibiyo</h1>
+        </div>
+        <div class="dandi-scoreboard" aria-label="Match score">
+            <div><span>{{ players.X.name }}</span><strong>{{ state.scores.X }}</strong></div>
+            <div><span>{{ players.O.name }}</span><strong>{{ state.scores.O }}</strong></div>
+        </div>
+    </header>
+
+    <div class="dandi-match-status">
+        <p><strong>BATTER:</strong> {{ batter.name }}</p>
+        <p><strong>FIELDER:</strong> {{ fielder.name }}</p>
+        <p><strong>ATTEMPT:</strong> {{ state.attempt_in_player }} / {{ attempts_per_player }}</p>
+        <p><strong>BEST:</strong> {{ state.best_distance.X }} / {{ state.best_distance.O }}</p>
+    </div>
+
+    <div class="dandi-arena" data-dandi-arena>
+        <div class="dandi-sky">
+            <div class="dandi-distance-label" data-distance-label>0.0 m</div>
+        </div>
+        <div class="dandi-ground" aria-hidden="true"></div>
+        <div class="dandi-danda" aria-hidden="true"></div>
+        <div class="dandi-biyo" data-biyo aria-hidden="true"></div>
+        <div class="dandi-fielder" data-fielder aria-hidden="true">CATCH</div>
+        <div class="dandi-feedback" data-feedback aria-live="polite">Press FLICK when the marker reaches the glowing zone.</div>
+    </div>
+
+    <div class="dandi-controls">
+        <div class="dandi-phase-panel" data-phase-panel>
+            <p class="dandi-phase-title" data-phase-title>FLICK PHASE</p>
+            <p class="dandi-phase-help" data-phase-help>Press and release in the ideal zone.</p>
+            <div class="dandi-timing-track" data-timing-track aria-label="Timing indicator">
+                <span class="dandi-ideal-zone"></span>
+                <span class="dandi-timing-marker" data-timing-marker></span>
+            </div>
+            <button class="primary-button dandi-action-button" type="button" data-action-button>FLICK</button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/dandibiyo.js' %}" defer></script>
+{% endblock %}

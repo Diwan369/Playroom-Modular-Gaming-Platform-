@@ -1,0 +1,92 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Sudoku | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section
+        class="games-page sudoku-page"
+        data-sudoku-game
+        data-action-url="{{ action_url }}"
+        data-result-url="{% url 'games:sudoku_result' %}"
+        data-difficulty="{{ state.difficulty }}"
+        data-paused="{{ state.paused|yesno:'true,false' }}"
+        data-completed="{{ state.completed|yesno:'true,false' }}"
+        aria-labelledby="sudoku-game-title"
+    >
+        <a class="games-back-link" href="{% url 'games:library' %}">← Games Library</a>
+        <header class="sudoku-header">
+            <div>
+                <p class="eyebrow">LOGIC PUZZLE · {{ state.difficulty|upper }}</p>
+                <h1 class="games-page-title" id="sudoku-game-title">Sudoku</h1>
+                <p class="games-page-intro">Fill each row, column, and 3×3 box with numbers 1–9.{% if tournament_name %} Tournament entry: {{ tournament_name }}.{% endif %}</p>
+            </div>
+            <a class="secondary-button" href="{% url 'games:sudoku_start' %}">New Game</a>
+        </header>
+
+        <div class="sudoku-layout">
+            <div class="sudoku-board-column">
+                <div class="sudoku-board" role="grid" aria-label="Sudoku puzzle">
+                    {% for row in rows %}
+                        <div class="sudoku-row" role="row">
+                            {% for index, value, is_clue in row %}
+                                <button
+                                    class="sudoku-cell{% if is_clue %} sudoku-cell--given{% endif %}"
+                                    type="button"
+                                    role="gridcell"
+                                    data-cell
+                                    data-index="{{ index }}"
+                                    data-value="{{ value }}"
+                                    data-locked="{{ is_clue|yesno:'true,false' }}"
+                                    aria-label="Row {{ forloop.parentloop.counter }}, column {{ forloop.counter }}{% if value %}, {{ value }}{% endif %}{% if is_clue %}, original clue{% endif %}"
+                                    aria-readonly="{{ is_clue|yesno:'true,false' }}"
+                                    tabindex="{% if index == 0 %}0{% else %}-1{% endif %}"
+                                >{% if value %}{{ value }}{% endif %}</button>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <p class="sudoku-feedback" data-feedback role="status" aria-live="polite"></p>
+            </div>
+
+            <aside class="sudoku-controls" aria-label="Sudoku controls and progress">
+                <dl class="sudoku-stats">
+                    <div><dt>Time</dt><dd data-timer>{{ state.elapsed }}</dd></div>
+                    <div><dt>Difficulty</dt><dd>{{ state.difficulty|title }}</dd></div>
+                    <div><dt>Filled</dt><dd><span data-filled>{{ state.filled }}</span> / 81</dd></div>
+                    <div><dt>Mistakes</dt><dd data-mistakes>{{ state.mistakes }}</dd></div>
+                    <div><dt>Hints</dt><dd><span data-hints>{{ state.hints }}</span> / {{ state.hint_limit }}</dd></div>
+                </dl>
+
+                <div class="sudoku-number-pad" aria-label="Choose a number">
+                    {% for number in "123456789" %}
+                        <button class="secondary-button sudoku-number-button" type="button" data-number="{{ forloop.counter }}" aria-label="Enter {{ forloop.counter }}">{{ forloop.counter }}</button>
+                    {% endfor %}
+                </div>
+                <div class="sudoku-control-row">
+                    <button class="secondary-button" type="button" data-erase>Erase</button>
+                    <button class="secondary-button" type="button" data-notes aria-pressed="false">Notes: Off</button>
+                </div>
+                <div class="sudoku-control-row">
+                    <button class="secondary-button" type="button" data-undo disabled>Undo</button>
+                    <button class="secondary-button" type="button" data-redo disabled>Redo</button>
+                </div>
+                <div class="sudoku-control-row">
+                    <button class="secondary-button" type="button" data-hint>Hint</button>
+                    <button class="secondary-button" type="button" data-restart>Restart</button>
+                </div>
+                <button class="primary-button sudoku-pause-button" type="button" data-pause>{% if state.paused %}Resume{% else %}Pause{% endif %}</button>
+                <label class="sudoku-toggle">
+                    <input type="checkbox" data-mistake-checking {% if state.mistake_checking %}checked{% endif %}>
+                    <span>Check mistakes as I enter</span>
+                </label>
+                <p class="sudoku-note">Mistake checking is off by default. You can play at your own pace.</p>
+            </aside>
+        </div>
+
+        <div id="sudoku-csrf" hidden>{% csrf_token %}</div>
+        <script src="{% static 'js/sudoku.js' %}?v=2" defer></script>
+    </section>
+{% endblock %}

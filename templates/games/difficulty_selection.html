@@ -1,0 +1,68 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Choose AI Difficulty | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="games-page" aria-labelledby="difficulty-title">
+        <a class="games-back-link" href="{{ back_url }}">← Game modes</a>
+        <p class="eyebrow">{{ game_title|upper }} · {% if selected_difficulty or game_slug == 'math-battle' %}MATCH DIFFICULTY{% else %}PLAYER VS AI{% endif %}</p>
+        <h1 class="games-page-title" id="difficulty-title">Choose difficulty</h1>
+        <p class="games-page-intro">The selected level changes question complexity and, for PvAI, the computer’s answering behaviour.</p>
+
+        {% if errors %}
+            <div class="form-errors game-form-errors" role="alert">
+                {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <form class="difficulty-form" method="post">
+            {% csrf_token %}
+            <fieldset class="difficulty-options">
+                <legend class="visually-hidden">Select an AI difficulty</legend>
+                {% for difficulty, label in difficulties.items %}
+                    <label class="difficulty-option">
+                        <input
+                            type="radio"
+                            name="difficulty"
+                            value="{{ difficulty }}"
+                            {% if selected_difficulty == difficulty %}checked{% endif %}
+                            required
+                        >
+                        <span class="difficulty-option-card">
+                            <span class="difficulty-option-title">{{ label|upper }}</span>
+                            {% if game_slug == 'math-battle' %}
+                                {% if difficulty == 'easy' %}
+                                    <span>Simple arithmetic, small tables and beginner number patterns.</span>
+                                {% elif difficulty == 'medium' %}
+                                    <span>Large arithmetic, division, mixed operations and intermediate patterns.</span>
+                                {% else %}
+                                    <span>Multi-step calculations, complex patterns and mathematical logic.</span>
+                                {% endif %}
+                            {% elif game_slug == 'rock-paper-scissors' %}
+                                {% if difficulty == 'easy' %}
+                                    <span>Beginner-friendly. The AI makes simple, unpredictable choices.</span>
+                                {% elif difficulty == 'medium' %}
+                                    <span>Uses common player patterns with occasional random choices.</span>
+                                {% else %}
+                                    <span>Adapts strongly to previous choices without reading your hidden move.</span>
+                                {% endif %}
+                            {% else %}
+                                {% if difficulty == 'easy' %}
+                                    <span>Beginner-friendly. The AI makes simple, sometimes imperfect decisions.</span>
+                                {% elif difficulty == 'medium' %}
+                                    <span>Blocks immediate wins and looks for useful winning chances.</span>
+                                {% else %}
+                                    <span>Uses an optimal search to win when possible and avoid losing.</span>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+            <button class="primary-button difficulty-continue" type="submit">Continue to match</button>
+        </form>
+    </section>
+{% endblock %}

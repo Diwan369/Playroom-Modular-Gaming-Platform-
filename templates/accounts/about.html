@@ -1,0 +1,83 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}About us | PLAYROOM{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/public-pages.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/account-sections.css' %}?v=12">{% if request.user.is_authenticated %}<script src="{% static 'js/section-tabs.js' %}?v=2" defer></script>{% endif %}{% endblock %}
+{% block layout_modifier %}page-layout--public{% endblock %}
+
+{% block content %}
+    <section class="public-page" aria-label="About us">
+
+        <div class="section-switcher"{% if request.user.is_authenticated %} data-section-switcher{% endif %}>
+            {% if request.user.is_authenticated %}
+                <div class="section-navigation" role="tablist" aria-label="About us sections">
+                    <button class="section-nav-link is-active" id="about-user-tab" type="button" role="tab" aria-selected="true" aria-controls="about-user" aria-label="About User" title="About User" tabindex="0">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="8" r="3.25"></circle>
+                            <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+                        </svg>
+                        <span class="visually-hidden">About User</span>
+                    </button>
+                    <button class="section-nav-link" id="website-owners-tab" type="button" role="tab" aria-selected="false" aria-controls="website-owners" aria-label="About Website Owners" title="About Website Owners" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m3.5 7 4.5 3 4-6 4 6 4.5-3-2 10h-13l-2-10z"></path>
+                            <path d="M7 20h10M8 17h8"></path>
+                        </svg>
+                        <span class="visually-hidden">About Website Owners</span>
+                    </button>
+                </div>
+                <section id="about-user" class="section-tab-panel" role="tabpanel" aria-labelledby="about-user-tab" tabindex="0">
+                    <header class="section-page-header about-profile-heading">
+                        <span class="about-profile-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <circle cx="12" cy="8" r="3.25"></circle>
+                                <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+                            </svg>
+                        </span>
+                        <h2>Player Profile</h2>
+                    </header>
+                    {% include 'accounts/components/profile_content.html' %}
+                </section>
+            {% endif %}
+
+            <section id="website-owners"{% if request.user.is_authenticated %} class="section-tab-panel" role="tabpanel" aria-labelledby="website-owners-tab" tabindex="0" hidden{% endif %}>
+                <header class="section-page-header section-page-header--owners">
+                    <span class="owners-section-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="m3.5 7 4.5 3 4-6 4 6 4.5-3-2 10h-13l-2-10z"></path>
+                            <path d="M7 20h10M8 17h8"></path>
+                        </svg>
+                    </span>
+                    <h2>About us</h2>
+                </header>
+                <div class="founder-grid">
+                    {% for person in team %}
+                        <article class="founder-card">
+                            {% if person.slug == 'diwan-ghimire' %}
+                                <img class="founder-portrait" src="{% static 'images/team/diwan-ghimire.png' %}" alt="Portrait of Diwan Ghimire" width="320" height="320" loading="lazy">
+                            {% elif person.slug == 'bibhushan-karki' %}
+                                <img class="founder-portrait" src="{% static 'images/team/bibhushan-karki.png' %}" alt="Portrait of Bibhushan Karki" width="320" height="320" loading="lazy">
+                            {% else %}
+                                <span class="founder-monogram" aria-hidden="true">{{ person.name|slice:":1" }}</span>
+                            {% endif %}
+                            <div class="founder-copy">
+                                <p class="founder-role">{{ person.role }}</p>
+                                <h2>{{ person.name }}</h2>
+                                <p>{{ person.introduction }}</p>
+                                <div class="social-links" aria-label="{{ person.name }} websites">
+                                    {% for social in person.social_links.all %}
+                                        <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer">{{ social.label }}</a>
+                                    {% empty %}
+                                        <span>No website links listed.</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <p>No team websites have been added yet.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </section>
+{% endblock %}

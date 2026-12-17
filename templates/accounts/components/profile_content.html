@@ -1,0 +1,263 @@
+<section class="profile-identity-card" aria-labelledby="profile-username">
+    {% if profile.custom_avatar %}
+        <img
+            class="profile-identity-avatar avatar-motion avatar-animation-{{ profile.avatar_animation }}"
+            src="{{ profile.custom_avatar.url }}"
+            alt="Your custom profile avatar"
+            data-avatar-preview
+        >
+    {% elif character %}
+        <img
+            class="profile-identity-avatar avatar-motion avatar-animation-{{ profile.avatar_animation }}"
+            src="{{ character.image.url }}"
+            width="768"
+            height="1152"
+            alt="{{ character.name }} profile character"
+            data-avatar-preview
+        >
+    {% else %}
+        <img
+            class="profile-identity-avatar avatar-motion avatar-animation-idle"
+            src="{{ characters.0.image.url }}"
+            alt="Avatar preview"
+            data-avatar-preview
+        >
+    {% endif %}
+    <div class="profile-identity-copy">
+        <p class="eyebrow">PLAYER PROFILE</p>
+        <h2 id="profile-username">{{ request.user.username }}</h2>
+        <p class="profile-character-name">{% if profile.custom_avatar %}CUSTOM AVATAR{% elif character %}{{ character.name }}{% else %}Profile avatar not selected{% endif %}</p>
+        <dl class="profile-account-info">
+            <div><dt>First name</dt><dd>{{ request.user.first_name|default:"Not provided" }}</dd></div>
+            <div><dt>Last name</dt><dd>{{ request.user.last_name|default:"Not provided" }}</dd></div>
+            <div><dt>Email</dt><dd>{{ request.user.email|default:"Not provided" }}</dd></div>
+            <div><dt>Member since</dt><dd>{{ request.user.date_joined|date:"M j, Y" }}</dd></div>
+        </dl>
+        <div class="profile-balance">
+            <span>Current PlayCoins balance</span>
+            <strong>{{ wallet.balance }}</strong>
+        </div>
+    </div>
+</section>
+
+<details class="profile-character-editor profile-account-editor"{% if user_form.errors %} open{% endif %}>
+    <summary>Edit Account Details</summary>
+    {% if not hide_profile_descriptions %}<p>Update your username, name, or email address.</p>{% endif %}
+    <form method="post" action="{{ profile_form_action }}" class="profile-account-form">
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="details">
+        {% if user_form.non_field_errors %}
+            <div class="form-errors" role="alert">
+                {% for error in user_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="profile-account-form-grid">
+            {% for field in user_form %}
+                <div class="profile-account-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="profile-account-field-error" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <button class="primary-button" type="submit">Save account details</button>
+    </form>
+</details>
+
+<details class="profile-character-editor"{% if form.errors %} open{% endif %}>
+    <summary>Edit Your Avatar</summary>
+    {% if not hide_profile_descriptions %}<p>Choose a preset or upload your own picture. Past match characters and results will not change.</p>{% endif %}
+    <form method="post" action="{{ profile_form_action }}" enctype="multipart/form-data" class="profile-character-form">
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="avatar">
+        {% if form.selected_character.errors %}
+            <div class="form-errors" role="alert">
+                {% for error in form.selected_character.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <fieldset class="profile-character-grid">
+            <legend class="visually-hidden">Choose your permanent profile character</legend>
+            {% for option in characters %}
+                <label class="profile-character-option">
+                    <input
+                        type="radio"
+                        name="{{ form.selected_character.html_name }}"
+                        value="{{ option.id }}"
+                        data-avatar-choice
+                        data-avatar-image="{{ option.image.url }}"
+                        data-avatar-name="{{ option.name }}"
+                        {% if form.selected_character.value == option.id %}checked{% endif %}
+                    >
+                    <span class="profile-character-card">
+                        <span class="profile-character-image">
+                            <img src="{{ option.image.url }}" width="768" height="1152" alt="" loading="lazy" decoding="async">
+                        </span>
+                        <span class="profile-character-option-name">{{ option.name }}</span>
+                    </span>
+                </label>
+            {% endfor %}
+        </fieldset>
+        {% include 'accounts/components/avatar_upload.html' %}
+        {% if not hide_avatar_animation_controls %}
+            {% include 'accounts/components/avatar_animation_controls.html' %}
+        {% endif %}
+        <button class="primary-button profile-save-button" type="submit">Save avatar</button>
+    </form>
+</details>
+
+{% if show_profile_statistics %}
+<section class="profile-statistics" aria-labelledby="statistics-title">
+    <div class="section-subheading">
+        <h2 id="statistics-title">Gaming Statistics</h2>
+        {% if not hide_profile_descriptions %}<p>Calculated from your completed matches and wallet transactions.</p>{% endif %}
+    </div>
+    <div class="profile-stat-grid">
+        <article class="profile-stat-card"><span>Total Games Played</span><strong>{{ stats.games_played }}</strong></article>
+        <article class="profile-stat-card"><span>Total Wins</span><strong>{{ stats.wins }}</strong></article>
+        <article class="profile-stat-card"><span>Total Losses</span><strong>{{ stats.losses }}</strong></article>
+        <article class="profile-stat-card"><span>Total Draws</span><strong>{{ stats.draws }}</strong></article>
+        <article class="profile-stat-card"><span>Win Rate</span><strong>{{ stats.win_rate|floatformat:1 }}%</strong></article>
+        <article class="profile-stat-card"><span>Current PlayCoins</span><strong>{{ stats.coins_balance }}</strong></article>
+        <article class="profile-stat-card"><span>PlayCoins Earned</span><strong>{{ stats.coins_earned }}</strong></article>
+        <article class="profile-stat-card"><span>PlayCoins Lost</span><strong>{{ stats.coins_lost }}</strong></article>
+    </div>
+</section>
+
+<section class="profile-statistics" aria-labelledby="sudoku-statistics-title">
+    <div class="section-subheading">
+        <h2 id="sudoku-statistics-title">Sudoku Progress</h2>
+        {% if not hide_profile_descriptions %}<p>Completion records are saved from your finished puzzles. Sudoku does not award or deduct PlayCoins.</p>{% endif %}
+    </div>
+    <div class="profile-stat-grid">
+        <article class="profile-stat-card"><span>Puzzles Completed</span><strong>{{ sudoku_stats.puzzles_completed }}</strong></article>
+        <article class="profile-stat-card"><span>Total Play Time</span><strong>{{ sudoku_stats.total_play_time }} sec</strong></article>
+        <article class="profile-stat-card"><span>Hints Used</span><strong>{{ sudoku_stats.hints_used }}</strong></article>
+        <article class="profile-stat-card"><span>Mistakes</span><strong>{{ sudoku_stats.mistakes_made }}</strong></article>
+        <article class="profile-stat-card"><span>Easy Best</span><strong>{% if sudoku_stats.best_times.easy != None %}{{ sudoku_stats.best_times.easy }} sec{% else %}—{% endif %}</strong></article>
+        <article class="profile-stat-card"><span>Medium Best</span><strong>{% if sudoku_stats.best_times.medium != None %}{{ sudoku_stats.best_times.medium }} sec{% else %}—{% endif %}</strong></article>
+        <article class="profile-stat-card"><span>Hard Best</span><strong>{% if sudoku_stats.best_times.hard != None %}{{ sudoku_stats.best_times.hard }} sec{% else %}—{% endif %}</strong></article>
+    </div>
+</section>
+{% endif %}
+
+{% if show_profile_leadership %}
+    <details class="profile-character-editor about-leadership-editor">
+        <summary>Leadership</summary>
+        <div class="about-leadership-summary">
+            <article>
+                <span>Your PlayCoins rank</span>
+                <strong>{% if current_rank %}#{{ current_rank }}{% else %}—{% endif %}</strong>
+            </article>
+            <article>
+                <span>Current PlayCoins</span>
+                <strong>{{ current_balance }}</strong>
+            </article>
+            <a class="secondary-button" href="{% url 'games:tournaments' %}#leaderboard-coins">View PlayCoins leaderboard</a>
+        </div>
+    </details>
+{% endif %}
+
+{% if premium_match_overview %}
+    <details class="profile-character-editor about-match-history-editor">
+        <summary>
+            <span>Recent Matches</span>
+            <span class="profile-match-count">LAST 5</span>
+        </summary>
+{% endif %}
+
+<section class="profile-match-history" aria-labelledby="match-history-title">
+    {% if premium_match_overview %}
+        <h2 class="visually-hidden" id="match-history-title">Recent Matches</h2>
+    {% else %}
+        <div class="section-subheading profile-match-section-heading">
+            <h2 id="match-history-title">Recent Match History</h2>
+            {% if not hide_profile_descriptions %}<p>Showing up to 10 most recent completed games.</p>{% endif %}
+        </div>
+    {% endif %}
+    {% if matches %}
+        {% if premium_match_overview %}
+            <div class="profile-match-overview-list">
+                {% for match in matches %}
+                    <article class="profile-match-overview-card">
+                        <div class="profile-match-overview-game">
+                            <span class="profile-match-game-mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false">
+                                    <path d="M7.5 8h9a4 4 0 0 1 3.8 2.9l1.1 3.9a2 2 0 0 1-3.1 2.2l-2.6-2H8.3l-2.6 2a2 2 0 0 1-3.1-2.2l1.1-3.9A4 4 0 0 1 7.5 8z"></path>
+                                    <path d="M7 11v4m-2-2h4"></path>
+                                    <circle cx="16" cy="12.5" r=".7"></circle>
+                                    <circle cx="18" cy="14.5" r=".7"></circle>
+                                </svg>
+                            </span>
+                            <span>
+                                <strong>{{ match.get_game_slug_display }}</strong>
+                                <span class="profile-result-badge profile-result-badge--{{ match.result }}">{{ match.get_result_display }}</span>
+                            </span>
+                        </div>
+                        <div class="profile-match-overview-players" role="group" aria-label="Match participants">
+                            <span class="profile-match-overview-player">
+                                <img src="{{ match.player_character_info.image.url }}" width="768" height="1152" alt="" loading="lazy" decoding="async">
+                                <span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>{{ match.player_character_info.name }} · You</small></span>
+                            </span>
+                            <span class="profile-match-versus" aria-hidden="true">VS</span>
+                            <span class="profile-match-overview-player profile-match-overview-player--opponent">
+                                <img src="{{ match.opponent_character_info.image.url }}" width="768" height="1152" alt="" loading="lazy" decoding="async">
+                                <span><strong>{{ match.opponent_name }}</strong><small>{{ match.opponent_character_info.name }} · Opponent</small></span>
+                            </span>
+                        </div>
+                        <div class="profile-match-overview-meta">
+                            <time datetime="{{ match.completed_at|date:'c' }}">{{ match.completed_at|date:"M j, Y · P" }}</time>
+                            <span class="profile-match-overview-coins">
+                                <strong>+{{ match.coins_earned }}</strong>
+                                <span>−{{ match.coins_lost }} PlayCoins</span>
+                            </span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="profile-match-list">
+                {% for match in matches %}
+                    <article class="profile-match-card">
+                        <div class="profile-match-topline">
+                            <strong>{{ match.get_game_slug_display }}</strong>
+                            <span class="profile-result-badge profile-result-badge--{{ match.result }}">{{ match.get_result_display }}</span>
+                        </div>
+                        <div class="profile-match-players">
+                            <div class="profile-match-player">
+                                <img src="{{ match.player_character_info.image.url }}" width="768" height="1152" alt="{{ match.player_character_info.name }}">
+                                <span><strong>{{ request.user.username }}</strong><small>{{ match.player_character_info.name }} · You</small></span>
+                            </div>
+                            <span class="profile-match-versus" aria-hidden="true">VS</span>
+                            <div class="profile-match-player profile-match-player--opponent">
+                                <img src="{{ match.opponent_character_info.image.url }}" width="768" height="1152" alt="{{ match.opponent_character_info.name }}">
+                                <span><strong>{{ match.opponent_name }}</strong><small>{{ match.opponent_character_info.name }} · Opponent</small></span>
+                            </div>
+                        </div>
+                        <div class="profile-match-meta">
+                            <time datetime="{{ match.completed_at|date:'c' }}">{{ match.completed_at|date:"M j, Y · P" }}</time>
+                            {% if match.game_slug == 'math-battle' or match.game_slug == 'rock-paper-scissors' %}
+                                <span>{{ match.get_match_mode_display }}{% if match.difficulty %} · {{ match.difficulty|upper }}{% endif %}</span>
+                            {% endif %}
+                            {% if match.game_slug == 'math-battle' %}
+                                <span>Final score {{ match.player_score }}–{{ match.opponent_score }}</span>
+                            {% endif %}
+                            <span>+{{ match.coins_earned }} earned · −{{ match.coins_lost }} lost PlayCoins</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="profile-empty-state">
+            <h3>Your first match is waiting</h3>
+            {% if not hide_profile_descriptions %}<p>Play a game and your completed matches will appear here.</p>{% endif %}
+            <a class="secondary-button" href="{% url 'games:library' %}">Explore Games</a>
+        </div>
+    {% endif %}
+</section>
+
+{% if premium_match_overview %}
+    </details>
+{% endif %}

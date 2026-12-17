@@ -1,0 +1,86 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}{% if is_changing %}Change Character{% else %}Choose Your Character{% endif %} | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--character-selection{% endblock %}
+
+{% block content %}
+    <section class="auth-card character-selection-card" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR PLAYROOM IDENTITY</p>
+        <h2 id="page-title">{% if is_changing %}Change your character{% else %}Choose your character{% endif %}</h2>
+        <p class="card-intro">
+            {% if is_changing %}
+                Choose a preset or upload a photo to create a custom profile avatar.
+            {% else %}
+                Choose one of the preset characters or make a custom avatar from your photo.
+            {% endif %}
+        </p>
+
+        <form method="post" enctype="multipart/form-data" class="character-selection-form">
+            {% csrf_token %}
+            {% if form.selected_character.errors %}
+                <div class="form-errors" id="character-selection-errors" role="alert">
+                    {% for error in form.selected_character.errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="avatar-builder-preview">
+                {% if profile.custom_avatar %}
+                    <img
+                        class="avatar-motion avatar-animation-{{ profile.avatar_animation }}"
+                        src="{{ profile.custom_avatar.url }}"
+                        alt="Current custom avatar preview"
+                        data-avatar-preview
+                    >
+                {% elif character %}
+                    <img
+                        class="avatar-motion avatar-animation-{{ profile.avatar_animation }}"
+                        src="{{ character.image.url }}"
+                        alt="{{ character.name }} avatar preview"
+                        data-avatar-preview
+                    >
+                {% else %}
+                    <img
+                        class="avatar-motion avatar-animation-idle"
+                        src="{{ characters.0.image.url }}"
+                        alt="Avatar preview"
+                        data-avatar-preview
+                    >
+                {% endif %}
+                <span>Avatar preview</span>
+            </div>
+
+            <fieldset class="character-grid">
+                <legend class="visually-hidden">Choose one character</legend>
+                {% for character in characters %}
+                    <label class="character-option" for="character-{{ character.id }}">
+                        <input
+                            id="character-{{ character.id }}"
+                            type="radio"
+                            name="{{ form.selected_character.html_name }}"
+                            value="{{ character.id }}"
+                            data-avatar-choice
+                            data-avatar-image="{{ character.image.url }}"
+                            data-avatar-name="{{ character.name }}"
+                            {% if form.selected_character.value == character.id %}checked{% endif %}
+                            {% if form.selected_character.errors %}aria-invalid="true" aria-describedby="character-selection-errors"{% endif %}
+                        >
+                        <span class="character-card">
+                            <span class="character-image-frame">
+                                <img src="{{ character.image.url }}" width="768" height="1152" alt="" loading="lazy" decoding="async">
+                            </span>
+                            <span class="character-card-copy">
+                                <span class="character-name">{{ character.name }}</span>
+                                <span class="character-description">{{ character.description }}</span>
+                            </span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+
+            {% include 'accounts/components/avatar_upload.html' %}
+            {% include 'accounts/components/avatar_animation_controls.html' %}
+            <button class="primary-button" type="submit">Save avatar</button>
+        </form>
+    </section>
+{% endblock %}

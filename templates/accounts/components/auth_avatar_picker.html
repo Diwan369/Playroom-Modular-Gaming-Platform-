@@ -1,0 +1,74 @@
+{% load static %}
+<section class="auth-avatar-dock" aria-labelledby="auth-avatar-title">
+    <header class="auth-avatar-dock-heading">
+        <div>
+            <h2 class="eyebrow auth-avatar-heading-title" id="auth-avatar-title">Available Avatars</h2>
+            {% if allow_custom_avatar %}
+                <h3 class="auth-avatar-subheading">Choose your Avatar</h3>
+            {% endif %}
+        </div>
+        <span class="auth-avatar-sync"><i aria-hidden="true"></i> Live avatar preview</span>
+    </header>
+
+    <div class="auth-avatar-dock-content">
+        <fieldset class="auth-avatar-options{% if allow_custom_avatar %} auth-avatar-options--upload{% endif %}">
+            <legend class="visually-hidden">Choose a profile avatar</legend>
+            {% for character in characters %}
+                <label class="auth-avatar-option" for="auth-avatar-{{ character.id }}">
+                    <input
+                        id="auth-avatar-{{ character.id }}"
+                        type="radio"
+                        name="{{ form.selected_character.html_name }}"
+                        value="{{ character.id }}"
+                        data-avatar-choice
+                        data-avatar-image="{{ character.image.url }}"
+                        data-avatar-name="{{ character.name }}"
+                        {% if form.selected_character.value == character.id %}checked{% endif %}
+                        {% if form.selected_character.errors %}aria-invalid="true" aria-describedby="auth-avatar-errors"{% endif %}
+                    >
+                    <span class="auth-avatar-option-card">
+                        <span class="auth-avatar-option-image">
+                            <img src="{{ character.image.url }}" width="768" height="1152" alt="" loading="lazy" decoding="async">
+                        </span>
+                        <span class="auth-avatar-option-name">{{ character.name }}</span>
+                        <span class="auth-avatar-option-description">{{ character.description }}</span>
+                    </span>
+                </label>
+            {% endfor %}
+            {% if allow_custom_avatar %}
+                <label class="auth-avatar-option auth-avatar-upload-option">
+                    {{ form.custom_avatar }}
+                    <span class="auth-avatar-option-card">
+                        <span class="auth-avatar-option-image auth-avatar-upload-image">
+                            <span class="auth-avatar-upload-plus" data-avatar-upload-plus aria-hidden="true">+</span>
+                            <img
+                                class="avatar-motion avatar-animation-idle"
+                                src=""
+                                alt=""
+                                data-avatar-upload-tile-preview
+                                hidden
+                            >
+                        </span>
+                        <span class="auth-avatar-option-name">Add New Avatar</span>
+                    </span>
+                </label>
+            {% endif %}
+        </fieldset>
+
+    </div>
+
+    {% if allow_custom_avatar %}
+        {% if form.custom_avatar.errors %}
+            <div class="field-errors auth-avatar-errors" id="auth-avatar-upload-errors" role="alert">
+                {% for error in form.custom_avatar.errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        <p class="auth-avatar-upload-status" data-avatar-upload-status aria-live="polite"></p>
+    {% endif %}
+
+    {% if form.selected_character.errors %}
+        <div class="field-errors auth-avatar-errors" id="auth-avatar-errors" role="alert">
+            {% for error in form.selected_character.errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+    {% endif %}
+</section>

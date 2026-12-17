@@ -1,0 +1,130 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Match History | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--account-sections{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/account-sections.css' %}?v=14">{% endblock %}
+
+{% block content %}
+    <section class="account-section-page history-page" aria-labelledby="history-title">
+        <header class="section-page-header">
+            <p class="eyebrow">PLAYER ARCHIVE</p>
+            <h1 id="history-title">Match History</h1>
+            <p>Review your completed matches, results, and PlayCoins earned across PLAYROOM.</p>
+        </header>
+
+        <div class="history-summary" aria-label="Match summary">
+            <article class="history-summary-card"><span>Total matches</span><strong>{{ counts.total }}</strong></article>
+            <article class="history-summary-card"><span>Wins</span><strong>{{ counts.wins }}</strong></article>
+            <article class="history-summary-card"><span>Losses</span><strong>{{ counts.losses }}</strong></article>
+            <article class="history-summary-card"><span>PlayCoins earned</span><strong>{{ xp_earned }}</strong></article>
+        </div>
+
+        <section class="history-filter-panel" aria-label="Filter match history">
+            <div class="history-filter-copy">
+                <p class="eyebrow">MATCH ARCHIVE</p>
+                <p>Choose a game to browse its match history.</p>
+            </div>
+            <form class="history-filter-form" method="get" action="{% url 'accounts:history' %}">
+                <label for="history-game-filter">Game</label>
+                <select id="history-game-filter" name="game">
+                    <option value="all"{% if selected_game == 'all' %} selected{% endif %}>All matches</option>
+                    {% for value, label in game_choices %}
+                        <option value="{{ value }}"{% if selected_game == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="primary-button history-filter-submit" type="submit">Show matches</button>
+            </form>
+            <p class="history-result-count" aria-live="polite">
+                {{ filtered_count }} match{{ filtered_count|pluralize }} found
+            </p>
+        </section>
+
+        {% if matches %}
+            <section class="history-match-list" aria-label="Completed matches">
+                {% for match in matches %}
+                    <article class="profile-match-card">
+                        <div class="profile-match-topline">
+                            <strong>{{ match.get_game_slug_display }}</strong>
+                            <span class="profile-result-badge profile-result-badge--{{ match.result }}">{{ match.get_result_display }}</span>
+                        </div>
+                        <div class="profile-match-players">
+                            <div class="profile-match-player">
+                                <img src="{{ match.player_character_info.image.url }}" width="768" height="1152" alt="{{ match.player_character_info.name }}">
+                                <span><strong>{{ request.user.username }}</strong><small>{{ match.player_character_info.name }} · You</small></span>
+                            </div>
+                            <span class="profile-match-versus" aria-hidden="true">VS</span>
+                            <div class="profile-match-player profile-match-player--opponent">
+                                <img src="{{ match.opponent_character_info.image.url }}" width="768" height="1152" alt="{{ match.opponent_character_info.name }}">
+                                <span><strong>{{ match.opponent_name }}</strong><small>{{ match.opponent_character_info.name }} · Opponent</small></span>
+                            </div>
+                        </div>
+                        <div class="profile-match-meta">
+                            <time datetime="{{ match.completed_at|date:'c' }}">{{ match.completed_at|date:"M j, Y · P" }}</time>
+                            {% if match.game_slug == 'math-battle' or match.game_slug == 'rock-paper-scissors' %}
+                                <span>{{ match.get_match_mode_display }}{% if match.difficulty %} · {{ match.difficulty|upper }}{% endif %}</span>
+                            {% endif %}
+                            {% if match.game_slug == 'math-battle' %}
+                                <span>Final score {{ match.player_score }}–{{ match.opponent_score }}</span>
+                            {% endif %}
+                            <span>+{{ match.coins_earned }} earned · {{ match.coins_lost }} lost PlayCoins</span>
+                        </div>
+                        {% if match.snapshot_image %}
+                            <details class="history-match-snapshot">
+                                <summary class="history-snapshot-trigger" aria-label="{% if match.game_slug == 'tic-tac-toe' %}View final board{% else %}View final match snapshot{% endif %} for {{ match.get_game_slug_display }} match on {{ match.completed_at|date:'M j, Y' }}">
+                                    <span>{% if match.game_slug == 'tic-tac-toe' %}View final board{% else %}View final match snapshot{% endif %}</span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="m6 9 6 6 6-6"></path>
+                                    </svg>
+                                </summary>
+                                <div class="history-snapshot-card">
+                                    <figure class="history-snapshot-figure">
+                                        <img
+                                            src="{{ match.snapshot_image.url }}"
+                                            width="1200"
+                                            height="900"
+                                            alt="{% if match.game_slug == 'tic-tac-toe' %}Final Tic-Tac-Toe board{% else %}Final {{ match.get_game_slug_display }} snapshot{% endif %}"
+                                            loading="lazy"
+                                        >
+                                        <figcaption>
+                                            {{ match.get_game_slug_display }} · {{ match.completed_at|date:"M j, Y · P" }}
+                                        </figcaption>
+                                    </figure>
+                                </div>
+                            </details>
+                        {% else %}
+                            <p class="history-snapshot-unavailable">Final-board image unavailable for this older match.</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+            {% if page_obj.has_other_pages %}
+                <nav class="history-pagination" aria-label="Match history pages">
+                    {% if page_obj.has_previous %}
+                        <a class="secondary-button" href="?game={{ selected_game }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% else %}
+                        <span class="secondary-button is-disabled" aria-disabled="true">Previous</span>
+                    {% endif %}
+                    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a class="secondary-button" href="?game={{ selected_game }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                    {% else %}
+                        <span class="secondary-button is-disabled" aria-disabled="true">Next</span>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% elif counts.total %}
+            <div class="history-no-results">
+                <h2>No matches found for this game</h2>
+                <p>Try another game or view your full match archive.</p>
+                <a class="secondary-button" href="{% url 'accounts:history' %}">View all matches</a>
+            </div>
+        {% else %}
+            <div class="profile-empty-state">
+                <h2>Your first match is waiting</h2>
+                <p>Play a game and your completed matches will appear here.</p>
+                <a class="secondary-button" href="{% url 'games:library' %}">Explore Games</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

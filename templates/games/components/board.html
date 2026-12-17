@@ -1,0 +1,21 @@
+<div class="tic-tac-toe-board" role="group" aria-label="Tic-Tac-Toe board">
+    {% for mark in game.board %}
+        <div class="tic-tac-toe-cell{% if forloop.counter0 in game.winning_line %} is-winning-cell{% endif %}">
+            {% if interactive and not mark %}
+                <form method="post" action="{% url 'games:make_move' %}">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        name="cell"
+                        value="{{ forloop.counter0 }}"
+                        aria-label="Choose cell {{ forloop.counter }}"
+                    ></button>
+                </form>
+            {% elif mark %}
+                <span class="tic-tac-toe-mark tic-tac-toe-mark--{{ mark|lower }}" aria-label="{{ mark }}">{{ mark }}</span>
+            {% else %}
+                <span class="tic-tac-toe-empty" aria-hidden="true"></span>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>

@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Profile | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--account-sections{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/account-sections.css' %}?v=12">{% endblock %}
+
+{% block content %}
+    <section class="account-section-page profile-page">
+        {% include 'accounts/components/section_navigation.html' with active_section=active_section %}
+        <header class="section-page-header">
+            <p class="eyebrow">YOUR PLAYROOM IDENTITY</p>
+            <h1>Player Profile</h1>
+            <p>Your avatar is your PLAYROOM identity. Choose a preset, upload your photo, and set its movement.</p>
+        </header>
+
+        {% include 'accounts/components/profile_content.html' %}
+    </section>
+{% endblock %}

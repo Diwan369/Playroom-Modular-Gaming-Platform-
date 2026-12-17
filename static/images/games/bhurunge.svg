@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Traditional wooden tops in an arena</title>
+  <desc id="desc">Two richly painted wooden bhurunge tops charge toward each other in a rectangular sandstone arena.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#31424a"/><stop offset=".55" stop-color="#172128"/><stop offset="1" stop-color="#080c0f"/></linearGradient>
+    <linearGradient id="arena" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d2b27c"/><stop offset=".45" stop-color="#8d7048"/><stop offset="1" stop-color="#51402c"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68a1ca"/><stop offset=".35" stop-color="#204b70"/><stop offset=".72" stop-color="#0b1c30"/><stop offset="1" stop-color="#78b2d5"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6b27a"/><stop offset=".35" stop-color="#a63a28"/><stop offset=".72" stop-color="#54150f"/><stop offset="1" stop-color="#d86b42"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5a96a"/><stop offset=".55" stop-color="#7b4b28"/><stop offset="1" stop-color="#3b2418"/></linearGradient>
+    <pattern id="dust" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r="1" fill="#f1ca82" opacity=".28"/><circle cx="20" cy="23" r="1.5" fill="#f1ca82" opacity=".18"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="12" flood-color="#000" flood-opacity=".72"/></filter>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <ellipse cx="480" cy="448" rx="390" ry="60" fill="#000" opacity=".7"/>
+  <g transform="translate(480 350) rotate(-4)" filter="url(#shadow)">
+    <rect x="-390" y="-188" width="780" height="376" rx="10" fill="url(#arena)" stroke="#d4b778" stroke-width="5"/>
+    <rect x="-370" y="-168" width="740" height="336" fill="none" stroke="#60472e" stroke-width="4"/>
+    <rect x="-370" y="-168" width="740" height="336" fill="url(#dust)"/>
+  </g>
+  <g transform="translate(305 318) rotate(-18)" filter="url(#shadow)">
+    <ellipse cx="0" cy="82" rx="82" ry="22" fill="#2d1b12" opacity=".72"/>
+    <path d="M0-84C82-52 112 29 24 96-55 75-90 10-43-53Z" fill="url(#blue)" stroke="#e2ad68" stroke-width="5"/>
+    <path d="M-43-53Q0-24 24 96M0-84Q40-30 24 96" fill="none" stroke="#d4cf9b" stroke-width="8" opacity=".72"/>
+    <ellipse cx="0" cy="-76" rx="18" ry="13" fill="url(#wood)"/>
+  </g>
+  <g transform="translate(655 318) rotate(18) scale(-1 1)" filter="url(#shadow)">
+    <ellipse cx="0" cy="82" rx="82" ry="22" fill="#2d1b12" opacity=".72"/>
+    <path d="M0-84C82-52 112 29 24 96-55 75-90 10-43-53Z" fill="url(#red)" stroke="#e5aa66" stroke-width="5"/>
+    <path d="M-43-53Q0-24 24 96M0-84Q40-30 24 96" fill="none" stroke="#f1d196" stroke-width="8" opacity=".72"/>
+    <ellipse cx="0" cy="-76" rx="18" ry="13" fill="url(#wood)"/>
+  </g>
+  <g fill="#edc985"><circle cx="420" cy="318" r="4"/><circle cx="445" cy="292" r="3"/><circle cx="524" cy="322" r="4"/><circle cx="544" cy="286" r="2"/><circle cx="478" cy="342" r="3"/></g>
+</svg>

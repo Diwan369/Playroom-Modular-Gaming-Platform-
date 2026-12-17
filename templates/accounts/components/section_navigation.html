@@ -1,0 +1,30 @@
+<nav class="section-navigation" aria-label="Player sections">
+    {% if active_section != 'dashboard' %}
+        <a
+            class="section-nav-link{% if active_section == 'profile' %} is-active{% endif %}"
+            href="{% url 'accounts:profile' %}"
+            aria-label="Profile"
+            title="Profile"
+            {% if active_section == 'profile' %}aria-current="page"{% endif %}
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8" r="3.25"></circle>
+                <path d="M5.5 19a6.5 6.5 0 0 1 13 0"></path>
+            </svg>
+            <span class="visually-hidden">Profile</span>
+        </a>
+    {% endif %}
+    <a
+        class="section-nav-link{% if active_section == 'tournaments' %} is-active{% endif %}"
+        href="{% url 'games:tournaments' %}#leaderboard"
+        aria-label="Tournaments"
+        title="Tournaments"
+        {% if active_section == 'tournaments' %}aria-current="page"{% endif %}
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 19h16M6 16h3v3H6zM10.5 11h3v8h-3zM15 7h3v12h-3z"></path>
+            <path d="M7.5 12V8m4.5-1V4m4.5 2V3"></path>
+        </svg>
+        <span class="visually-hidden">Tournaments</span>
+    </a>
+</nav>

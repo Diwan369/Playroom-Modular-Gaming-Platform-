@@ -1,0 +1,186 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}{{ game_title }} | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="math-battle-page" aria-labelledby="math-title">
+        <div class="gameplay-topbar">
+            <a class="games-back-link" href="{% url 'games:library' %}">← Back to Games</a>
+            <p class="eyebrow">
+                {% if mode == 'pvai' %}PLAYER VS AI · {{ difficulty_label|upper }}{% else %}PLAYER VS PLAYER · {{ difficulty_label|upper }}{% endif %}
+            </p>
+        </div>
+        <h1 class="games-page-title gameplay-title" id="math-title">Math Battle</h1>
+
+        {% if messages %}
+            <div class="game-message-list" aria-live="polite">
+                {% for message in messages %}<p class="game-message" role="alert">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="math-scoreboard" aria-label="Math Battle scoreboard">
+            <div>
+                <p>PLAYER 1</p>
+                <strong>{{ game.scores.X }}</strong>
+                <span>{{ players.X.name }}</span>
+            </div>
+            <div class="math-question-progress">
+                <p>QUESTION {{ game.question_number }}</p>
+                <strong>FIRST TO 10</strong>
+            </div>
+            <div>
+                <p>{% if players.O.is_ai %}AI{% else %}PLAYER 2 · GUEST{% endif %}</p>
+                <strong>{{ game.scores.O }}</strong>
+                <span>{{ players.O.name }}</span>
+            </div>
+        </section>
+
+        {% if round_result %}
+            <section class="math-round-result" aria-labelledby="math-result-title">
+                <p class="eyebrow">QUESTION {{ round_result.question_number }} RESOLVED</p>
+                <h2 id="math-result-title">{{ round_result.question.prompt }}</h2>
+                <p class="math-correct-answer">Correct answer: <strong>{{ round_result.correct_answer }}</strong></p>
+                <p class="math-explanation">{{ round_result.question.explanation }}</p>
+                <div class="math-player-results">
+                    <article>
+                        <p>{{ players.X.name }}</p>
+                        {% if round_result.answers.X == None %}
+                            <strong>Unanswered</strong>
+                        {% elif round_result.x_correct %}
+                            <strong>Correct · +1</strong>
+                        {% else %}
+                            <strong>Incorrect · 0</strong>
+                        {% endif %}
+                    </article>
+                    <article>
+                        <p>{{ players.O.name }}</p>
+                        {% if round_result.answers.O == None %}
+                            <strong>Unanswered</strong>
+                        {% elif round_result.o_correct %}
+                            <strong>Correct · +1</strong>
+                        {% else %}
+                            <strong>Incorrect · 0</strong>
+                        {% endif %}
+                    </article>
+                </div>
+                <p class="math-auto-next">Loading the next question...</p>
+                <form method="post" action="{{ next_url }}" data-math-next-form>
+                    {% csrf_token %}
+                    <button class="primary-button" type="submit">Continue</button>
+                </form>
+                <script>
+                    (() => {
+                        const form = document.querySelector('[data-math-next-form]');
+                        if (form && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            window.setTimeout(() => form.requestSubmit(), 2200);
+                        }
+                    })();
+                </script>
+            </section>
+        {% else %}
+            <section class="math-question-stage" aria-labelledby="question-title">
+                <div class="math-timer" role="timer" aria-label="Question time remaining">
+                    <span>TIME</span>
+                    <strong data-math-seconds>{{ question_time_limit }}</strong>
+                </div>
+                <h2 id="question-title">{{ game.question.prompt }}</h2>
+                <p class="math-category">{{ game.question.category|upper }}</p>
+
+                <div class="math-player-answer-panels">
+                    <article class="math-answer-panel">
+                        <header>
+                            <p class="eyebrow">PLAYER 1 · LEFT</p>
+                            <h3>{{ players.X.name }}</h3>
+                        </header>
+                        {% if game.answers.X != None %}
+                            <p class="math-answer-locked" role="status">Player 1 answer locked</p>
+                        {% else %}
+                            <form class="math-answer-form" method="post" action="{{ move_url }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="player_slot" value="player1">
+                                <fieldset>
+                                    <legend class="visually-hidden">Player 1 answer</legend>
+                                    <div class="math-answer-grid">
+                                        {% for option in game.question.options %}
+                                            <button type="submit" name="answer_index" value="{{ forloop.counter0 }}">{{ option }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </fieldset>
+                            </form>
+                        {% endif %}
+                    </article>
+
+                    <article class="math-answer-panel">
+                        <header>
+                            <p class="eyebrow">{% if players.O.is_ai %}AI · {{ difficulty_label|upper }}{% else %}PLAYER 2 · GUEST{% endif %}</p>
+                            <h3>{{ players.O.name }}</h3>
+                        </header>
+                        {% if players.O.is_ai %}
+                            {% if game.answers.X == None %}
+                                <p class="math-answer-locked">Player 1 can answer first</p>
+                            {% else %}
+                                <p class="math-answer-locked" role="status">AI answer processing</p>
+                            {% endif %}
+                        {% elif game.answers.X == None %}
+                            <p class="math-answer-locked">Waiting for Player 1 to lock</p>
+                        {% elif game.answers.O != None %}
+                            <p class="math-answer-locked" role="status">Player 2 answer locked</p>
+                        {% else %}
+                            <form class="math-answer-form" method="post" action="{{ move_url }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="player_slot" value="player2">
+                                <fieldset>
+                                    <legend class="visually-hidden">Player 2 answer</legend>
+                                    <div class="math-answer-grid">
+                                        {% for option in game.question.options %}
+                                            <button type="submit" name="answer_index" value="{{ forloop.counter0 }}">{{ option }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </fieldset>
+                            </form>
+                        {% endif %}
+                    </article>
+                </div>
+            </section>
+
+            <form method="post" action="{{ resolve_url }}" data-math-resolve-form>
+                {% csrf_token %}
+                <button class="visually-hidden" type="submit" tabindex="-1" aria-hidden="true">Resolve question</button>
+            </form>
+            <script>
+                (() => {
+                    const seconds = document.querySelector('[data-math-seconds]');
+                    const resolveForm = document.querySelector('[data-math-resolve-form]');
+                    const aiAnswerAt = Number({{ ai_answer_at|default:"0"|floatformat:"6" }});
+                    const startedAt = Number({{ game.question_started_at|floatformat:"6" }});
+                    if (!seconds || !resolveForm || !Number.isFinite(startedAt)) return;
+                    let submitted = false;
+                    if (aiAnswerAt > 0) {
+                        const aiDelayMs = Math.max(0, aiAnswerAt * 1000 - Date.now());
+                        window.setTimeout(() => {
+                            if (!submitted) {
+                                submitted = true;
+                                resolveForm.requestSubmit();
+                            }
+                        }, aiDelayMs);
+                    }
+                    const update = () => {
+                        const elapsed = (Date.now() / 1000) - startedAt;
+                        const remaining = Math.max(0, {{ question_time_limit }} - Math.floor(elapsed));
+                        seconds.textContent = String(remaining);
+                        if (remaining === 0 && !submitted) {
+                            submitted = true;
+                            resolveForm.requestSubmit();
+                        } else if (!submitted) {
+                            window.setTimeout(update, 250);
+                        }
+                    };
+                    update();
+                })();
+            </script>
+        {% endif %}
+    </section>
+{% endblock %}

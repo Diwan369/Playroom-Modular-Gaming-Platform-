@@ -1,0 +1,78 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block body_modifier %}game-result-shell{% endblock %}
+{% block title %}Bhurunge Result | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="game-result-page celebration-page celebration-page--{{ result_outcome }}" aria-labelledby="result-title">
+    <div class="celebration-effects" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="celebration-content">
+        <p class="eyebrow celebration-kicker">BHURUNGE · LONGEST SPIN WINS · MATCH COMPLETE</p>
+        <header class="result-status">
+            <span class="result-status-mark" aria-hidden="true">{% if result_outcome == 'win' %}✦{% elif result_outcome == 'loss' %}×{% else %}＝{% endif %}</span>
+            <h1 class="result-heading" id="result-title" lang="ne">
+                {% if result_outcome == 'win' %}विजय!{% elif result_outcome == 'loss' %}पराजित!{% else %}बराबरी!{% endif %}
+            </h1>
+            <p class="result-status-label">{% if result_outcome == 'win' %}VICTORY{% elif result_outcome == 'loss' %}DEFEATED{% else %}DRAW · IT’S A TIE!{% endif %}</p>
+            <p class="result-status-caption">
+                {% if result_outcome == 'draw' %}Both tops spun for the same amount of time.{% else %}The top that spun longest wins.{% endif %}
+            </p>
+        </header>
+
+        <p class="rps-current-score">
+            FINAL SPIN · {{ players.X.name }} {{ spin_durations.X }}s — {{ spin_durations.O }}s {{ players.O.name }}
+        </p>
+
+        {% if result_outcome == 'draw' %}
+            <div class="draw-character-grid" role="group" aria-label="Both players in the match">
+                {% for mark, player in players.items %}
+                    <article class="draw-character">
+                        <img src="{{ player.character.image.url }}" width="768" height="1152" alt="{{ player.character.name }}">
+                        <h2>{{ player.character.name }}</h2>
+                        <p>{{ player.name }} · Player {{ mark }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="victory-layout">
+                <figure class="winner-showcase">
+                    <div class="winner-art-wrap">
+                        <span class="winner-art-glow" aria-hidden="true"></span>
+                        <img class="winner-character-art" src="{{ winner.character.image.url }}" width="768" height="1152" alt="{{ winner.character.name }}" fetchpriority="high">
+                    </div>
+                    <figcaption class="winner-copy">
+                        <p class="winner-player-name">{{ winner.name }} · PLAYER {{ winner.mark }}</p>
+                        <h2 class="winner-character-name">{{ winner.character.name }}</h2>
+                        <p class="victory-message">{{ winner.name }} kept the Bhurung spinning the longest.</p>
+                    </figcaption>
+                </figure>
+                <aside class="defeated-player" aria-label="Other player">
+                    <p class="defeated-eyebrow">NEXT SPIN IS YOURS</p>
+                    <img src="{{ defeated.character.image.url }}" width="768" height="1152" alt="{{ defeated.character.name }}">
+                    <h2>{{ defeated.character.name }}</h2>
+                    <p class="defeated-player-name">{{ defeated.name }} · PLAYER {{ defeated.mark }}</p>
+                </aside>
+            </div>
+        {% endif %}
+
+        <div class="celebration-actions">
+            <form method="post" action="{% url 'games:bhurunge_play_again' %}">
+                {% csrf_token %}
+                <button class="primary-button celebration-button" type="submit">SPIN AGAIN</button>
+            </form>
+            <a class="primary-button celebration-button" href="{% url 'games:library' %}">GAMES LIBRARY</a>
+            <a class="primary-button celebration-button celebration-dashboard-button" href="{% url 'accounts:dashboard' %}">RETURN TO DASHBOARD</a>
+        </div>
+        <p class="bhurunge-phase-boundary">
+            The longest-spin competition is described by
+            <a href="https://kathmandupost.com/art-culture/2019/11/21/old-school-games-to-take-you-down-memory-lane" target="_blank" rel="noopener noreferrer">The Kathmandu Post</a>.
+        </p>
+    </div>
+</section>
+{% endblock %}

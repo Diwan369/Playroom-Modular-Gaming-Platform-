@@ -1,0 +1,165 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Bhurunge | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section
+    class="bhurunge-game"
+    data-bhurunge-game
+    data-action-url="{% url 'games:bhurunge_start_game' %}"
+    data-result-url="{{ result_url }}"
+    data-dashboard-url="{% url 'accounts:dashboard' %}"
+    data-match-id="{{ game_state.match_id }}"
+    data-phase="{{ game_state.phase }}"
+    data-selection-started-at="{{ game_state.selection_started_at }}"
+    data-selection-elapsed="{{ selection_elapsed }}"
+    data-selection-seconds="{{ selection_seconds }}"
+    data-launch-countdown-seconds="{{ launch_countdown_seconds }}"
+    data-launch-countdown-started-at="{{ game_state.launch_countdown_started_at|default_if_none:'' }}"
+>
+    <form class="bhurunge-csrf-form" hidden>{% csrf_token %}</form>
+    {{ game_state|json_script:"bhurunge-game-state" }}
+
+    <header class="bhurunge-game-header">
+        <div>
+            <a class="bhurunge-game-brand" href="{% url 'home' %}" aria-label="PLAYROOM home">
+                <img src="{% static playroom_logo %}" alt="" width="34" height="34">
+                <span>PLAYROOM</span>
+            </a>
+            <p class="eyebrow">PLAYROOM ARCADE · LONGEST SPIN WINS</p>
+            <h1 class="games-page-title">BHURUNGE <span lang="ne">भुरुङ्गे</span></h1>
+        </div>
+        <div class="bhurunge-header-actions">
+            <a class="secondary-button" href="{% url 'games:bhurunge_versus' %}?new=1">RESTART MATCH</a>
+            <a class="primary-button bhurunge-dashboard-button" href="{{ dashboard_url }}">RETURN TO DASHBOARD</a>
+        </div>
+    </header>
+
+    <p class="bhurunge-game-note" data-bhurunge-status aria-live="polite">
+        Each player sets a spin power, then both tops launch together. Higher power spins longer in this digital version; equal spin times are a draw. Rotation and aim affect the launch animation only.
+    </p>
+
+    <div class="bhurunge-selection-layout">
+        {% for item in selection_players %}
+            <article class="bhurunge-selection-panel bhurunge-selection-panel--{{ item.accent }}" data-player-panel="{{ item.mark }}">
+                <header class="bhurunge-selection-heading">
+                    <img src="{{ item.player.character.image.url }}" alt="">
+                    <div>
+                        <p class="eyebrow">{{ item.slot_label }}</p>
+                        <h2>{{ item.player.name }}</h2>
+                    </div>
+                    <span class="bhurunge-confirmation" data-confirmation="{{ item.mark }}">Choosing</span>
+                </header>
+
+                <fieldset class="bhurunge-choice-group">
+                    <legend>SPIN POWER · SETS SPIN TIME</legend>
+                    <div class="bhurunge-choice-row">
+                        {% for multiplier in multipliers %}
+                            <button type="button" class="bhurunge-choice-button" data-multiplier="{{ item.mark }}" data-value="{{ multiplier }}" aria-pressed="false">{{ multiplier }}X</button>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="bhurunge-choice-group">
+                    <legend>SPIN ROTATION · VISUAL</legend>
+                    <div class="bhurunge-choice-row bhurunge-rotation-row">
+                        {% for rotation in rotations %}
+                            <button type="button" class="bhurunge-choice-button" data-rotation="{{ item.mark }}" data-value="{{ rotation }}" aria-pressed="false">
+                                {% if rotation == 'clockwise' %}Clockwise ↻{% else %}Anticlockwise ↺{% endif %}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="bhurunge-choice-group">
+                    <legend>LAUNCH AIM · VISUAL · <span data-angle-label="{{ item.mark }}">Choose one</span></legend>
+                    <div class="bhurunge-choice-row bhurunge-direction-row">
+                        {% for direction in directions %}
+                            <button
+                                type="button"
+                                class="bhurunge-choice-button bhurunge-direction-button"
+                                data-direction="{{ item.mark }}"
+                                data-value="{{ direction }}"
+                                aria-pressed="false"
+                            >
+                                {% if item.mark == 'X' %}
+                                    {% if direction == 'left' %}↗{% elif direction == 'straight' %}→{% else %}↘{% endif %}
+                                {% else %}
+                                    {% if direction == 'left' %}↙{% elif direction == 'straight' %}←{% else %}↖{% endif %}
+                                {% endif %}
+                                <span>{% if direction == 'straight' %}STRAIGHT{% else %}{{ direction|upper }} ANGLE{% endif %}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <button class="primary-button bhurunge-confirm-button" type="button" data-confirm="{{ item.mark }}" disabled>CONFIRM SELECTION</button>
+            </article>
+        {% endfor %}
+
+        <div class="bhurunge-countdown-panel" aria-live="assertive">
+            <p class="eyebrow" data-countdown-label>SELECT IN</p>
+            <strong class="bhurunge-countdown-value" data-countdown-value>15</strong>
+            <span>SECONDS</span>
+        </div>
+    </div>
+
+    <section class="bhurunge-arena-section" aria-labelledby="bhurunge-arena-title">
+        <header class="bhurunge-arena-header">
+            <div>
+                    <p class="eyebrow">ONE SHARED RECTANGULAR ARENA</p>
+                    <h2 id="bhurunge-arena-title">Bhurung Spin-off</h2>
+            </div>
+            <p class="bhurunge-arena-status" data-arena-status>Waiting for both players to confirm.</p>
+        </header>
+        <div class="bhurunge-arena" data-bhurunge-arena aria-label="Shared rectangular wooden Bhुरुङ्गे arena">
+            <div class="bhurunge-pitch-markings" aria-hidden="true">
+                <span class="bhurunge-midline"></span>
+                <span class="bhurunge-center-mark"></span>
+            </div>
+            <div class="bhurunge-rail bhurunge-rail--top" aria-hidden="true"></div>
+            <div class="bhurunge-rail bhurunge-rail--right" aria-hidden="true"></div>
+            <div class="bhurunge-rail bhurunge-rail--bottom" aria-hidden="true"></div>
+            <div class="bhurunge-rail bhurunge-rail--left" aria-hidden="true"></div>
+            {% for item in arena_players %}
+                <div class="bhurunge-top-wrap bhurunge-top-wrap--{{ item.accent }}" data-top-wrap="{{ item.mark }}" style="{% if item.mark == 'X' %}left: 20%; top: 50%;{% else %}left: 80%; top: 50%;{% endif %}">
+                    <div class="bhurunge-trail" aria-hidden="true"></div>
+                    <div class="bhurunge-top" data-top="{{ item.mark }}" aria-label="{{ item.player.name }} Bhurunge">
+                        <span class="bhurunge-top-handle"></span>
+                        <span class="bhurunge-top-body">
+                            <span class="bhurunge-top-ring"></span>
+                        </span>
+                        <span class="bhurunge-top-tip"></span>
+                    </div>
+                    <strong class="bhurunge-top-name">{{ item.player.name }}</strong>
+                </div>
+            {% endfor %}
+            <div class="bhurunge-impact-flash" data-impact-flash aria-hidden="true"></div>
+            <div class="bhurunge-launch-countdown" data-launch-countdown hidden aria-live="assertive">3</div>
+        </div>
+        <div class="bhurunge-battle-hud" aria-label="Bhurunge selections">
+            {% for item in selection_players %}
+                    <div class="bhurunge-hud-player bhurunge-hud-player--{{ item.accent }}">
+                        <strong>{{ item.player.name }}</strong>
+                        <span><b data-hud-multiplier="{{ item.mark }}">—</b> power</span>
+                        <span data-hud-rotation="{{ item.mark }}">Rotation pending</span>
+                        <span data-hud-angle="{{ item.mark }}">Direction pending</span>
+                        <span data-hud-spin="{{ item.mark }}">Spin pending</span>
+                </div>
+            {% endfor %}
+        </div>
+        <p class="bhurunge-phase-boundary">
+            Rule: the top that spins longest wins. This digital adaptation assigns the selected power a fixed spin time;
+            <a href="https://kathmandupost.com/art-culture/2019/11/21/old-school-games-to-take-you-down-memory-lane" target="_blank" rel="noopener noreferrer">The Kathmandu Post’s description</a>
+            notes this as a competitive way to play.
+        </p>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/bhurunge.js' %}" defer></script>
+{% endblock %}

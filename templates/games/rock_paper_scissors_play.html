@@ -1,0 +1,134 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}{{ game_title }} | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="rps-page" aria-labelledby="rps-title">
+        <div class="gameplay-topbar">
+            <a class="games-back-link" href="{% url 'games:library' %}">← Back to Games</a>
+            <p class="eyebrow">
+                {% if game.mode == 'pvai' %}PLAYER VS AI · {{ game.difficulty|upper }}{% else %}PLAYER VS PLAYER{% endif %}
+            </p>
+        </div>
+        <h1 class="games-page-title gameplay-title" id="rps-title">{{ game_title }}</h1>
+        {% if messages %}
+            <div class="game-message-list" aria-live="polite">
+                {% for message in messages %}<p class="game-message" role="alert">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="rps-scoreboard" aria-label="Match score">
+            <p class="rps-round-label">ROUND {{ game.round_number }}</p>
+            <div class="rps-score">
+                <p><span>{{ players.X.name }}</span><strong>{{ game.scores.X }}</strong></p>
+                <span aria-hidden="true">–</span>
+                <p><span>{{ players.O.name }}</span><strong>{{ game.scores.O }}</strong></p>
+            </div>
+            <p class="rps-score-hint">First player to 2 round wins takes the match.</p>
+        </section>
+
+        {% if round_result %}
+            <section class="rps-round-reveal" aria-labelledby="round-result-title">
+                <p class="eyebrow">ROUND {{ round_result.round_number }} REVEAL</p>
+                <h2 id="round-result-title">
+                    {% if round_result.is_draw %}
+                        Round draw
+                    {% else %}
+                        {{ round_result.winner.name }} wins this round
+                    {% endif %}
+                </h2>
+                <div class="rps-reveal-choices">
+                    {% for choice in round_result.choices %}
+                        <article class="rps-reveal-choice">
+                            <p>{{ choice.player.name }}</p>
+                            <span class="rps-choice-icon" aria-hidden="true">
+                                {% if choice.label == 'Rock' %}✊{% elif choice.label == 'Paper' %}✋{% else %}✌️{% endif %}
+                            </span>
+                            <h3>{{ choice.label }}</h3>
+                        </article>
+                    {% endfor %}
+                </div>
+                <p class="rps-current-score">
+                    SCORE · {{ players.X.name }} {{ game.scores.X }} — {{ game.scores.O }} {{ players.O.name }}
+                </p>
+                <form method="post" action="{{ move_url }}" class="rps-next-round-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="next_round">
+                    <button class="primary-button" type="submit">Continue to Round {{ game.round_number|add:1 }}</button>
+                </form>
+            </section>
+        {% else %}
+            <div class="rps-player-panels{% if game.mode == 'pvai' %} rps-player-panels--pvai{% endif %}">
+                <article class="rps-player-card">
+                    <img src="{{ players.X.character.image.url }}" width="768" height="1152" alt="{{ players.X.character.name }}">
+                    <div class="rps-player-copy">
+                        <p class="eyebrow">PLAYER 1 · X</p>
+                        <h2>{{ players.X.name }}</h2>
+                        <p>{{ players.X.character.name }}</p>
+                    </div>
+                    {% if game.choices.X %}
+                        <p class="rps-lock-status" role="status">Player 1’s choice is locked. Pass the device to Player 2.</p>
+                    {% else %}
+                        <form class="rps-choice-form" method="post" action="{{ move_url }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="choose">
+                            <input type="hidden" name="player_slot" value="player1">
+                            <fieldset>
+                                <legend>Choose and lock your move</legend>
+                                <div class="rps-choice-options">
+                                    {% for choice in choices %}
+                                        <button class="rps-choice-button" type="submit" name="choice" value="{{ choice.id }}">
+                                            <span class="rps-choice-icon" aria-hidden="true">{% if choice.id == 'rock' %}✊{% elif choice.id == 'paper' %}✋{% else %}✌️{% endif %}</span>
+                                            <span>{{ choice.label }}</span>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        </form>
+                    {% endif %}
+                </article>
+
+                <article class="rps-player-card">
+                    <img src="{{ players.O.character.image.url }}" width="768" height="1152" alt="{{ players.O.character.name }}">
+                    <div class="rps-player-copy">
+                        {% if players.O.is_ai %}
+                            <p class="eyebrow">AI · {{ difficulty_label|upper }}</p>
+                        {% else %}
+                            <p class="eyebrow">PLAYER 2 · O</p>
+                        {% endif %}
+                        <h2>{{ players.O.name }}</h2>
+                        <p>{{ players.O.character.name }}</p>
+                    </div>
+                    {% if game.mode == 'pvai' %}
+                        <p class="rps-lock-status" role="status">The AI choice is locked. It will be revealed with yours.</p>
+                    {% elif not game.choices.X %}
+                        <p class="rps-lock-status" role="status">Waiting for Player 1 to lock a choice.</p>
+                    {% elif game.choices.O %}
+                        <p class="rps-lock-status" role="status">Player 2’s choice is locked.</p>
+                    {% else %}
+                        <form class="rps-choice-form" method="post" action="{{ move_url }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="choose">
+                            <input type="hidden" name="player_slot" value="player2">
+                            <fieldset>
+                                <legend>Choose and lock your move</legend>
+                                <div class="rps-choice-options">
+                                    {% for choice in choices %}
+                                        <button class="rps-choice-button" type="submit" name="choice" value="{{ choice.id }}">
+                                            <span class="rps-choice-icon" aria-hidden="true">{% if choice.id == 'rock' %}✊{% elif choice.id == 'paper' %}✋{% else %}✌️{% endif %}</span>
+                                            <span>{{ choice.label }}</span>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        </form>
+                    {% endif %}
+                </article>
+            </div>
+            <p class="rps-privacy-note">Choices stay hidden until every human player has locked a move.</p>
+        {% endif %}
+    </section>
+{% endblock %}

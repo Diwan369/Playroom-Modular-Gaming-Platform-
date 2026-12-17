@@ -1,0 +1,82 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Create account | PLAYROOM{% endblock %}
+{% block body_modifier %}auth-page auth-page--signup{% endblock %}
+{% block layout_modifier %}page-layout--signup{% endblock %}
+
+{% block content %}
+    <form method="post" enctype="multipart/form-data" class="auth-page-form auth-page-form--signup">
+        {% csrf_token %}
+        {% include 'accounts/components/auth_avatar_picker.html' %}
+
+        <section class="auth-card signup-card" aria-labelledby="page-title">
+            <header class="signup-card-heading">
+                <div>
+                    <p class="eyebrow">JOIN THE PLAYROOM</p>
+                    <h1 id="page-title">Create your account</h1>
+                    <p class="card-intro">A few details and you’re ready to get started.</p>
+                </div>
+                <img
+                    class="signup-avatar-preview avatar-motion avatar-animation-idle"
+                    src="{{ characters.0.image.url }}"
+                    width="768"
+                    height="1152"
+                    alt="{{ characters.0.name }} avatar preview"
+                    data-avatar-preview
+                >
+            </header>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="auth-form">
+                <div class="field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    <div class="field-errors" id="username-errors" aria-live="polite">
+                        {% for error in form.username.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    <div class="field-errors" id="email-errors" aria-live="polite">
+                        {% for error in form.email.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    <div class="password-control">
+                        {{ form.password1 }}
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-controls="{{ form.password1.id_for_label }}" aria-pressed="false" data-password-toggle>Show</button>
+                    </div>
+                    {% if form.password1.help_text %}<div class="help-text" id="password1-help">{{ form.password1.help_text }}</div>{% endif %}
+                    <div class="field-errors" id="password1-errors" aria-live="polite">
+                        {% for error in form.password1.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                    <div class="password-control">
+                        {{ form.password2 }}
+                        <button class="password-toggle" type="button" aria-label="Show confirm password" aria-controls="{{ form.password2.id_for_label }}" aria-pressed="false" data-password-toggle data-password-label="confirm password">Show</button>
+                    </div>
+                    <div class="field-errors" id="password2-errors" aria-live="polite">
+                        {% for error in form.password2.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+
+                <button class="primary-button" type="submit">Create account</button>
+            </div>
+
+            <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+        </section>
+    </form>
+{% endblock %}

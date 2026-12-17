@@ -1,0 +1,57 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Sudoku Difficulty | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="games-page sudoku-start-page" aria-labelledby="sudoku-title">
+        <a class="games-back-link" href="{% url 'games:library' %}">← Games Library</a>
+        <p class="eyebrow">LOGIC PUZZLE · SINGLE PLAYER</p>
+        <h1 class="games-page-title" id="sudoku-title">Choose your difficulty</h1>
+        <p class="games-page-intro">Every puzzle has one solution. Pick a level and fill every row, column, and 3×3 box.</p>
+
+        {% if errors %}
+            <div class="form-errors game-form-errors" role="alert">
+                {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <form class="difficulty-form" method="post">
+            {% csrf_token %}
+            {% if tournaments %}
+                <label class="sudoku-tournament-select" for="sudoku-tournament">
+                    <span>Link this puzzle to a registered Sudoku event</span>
+                    <select id="sudoku-tournament" name="tournament">
+                        <option value="">Practice · don’t submit to a tournament</option>
+                        {% for tournament in tournaments %}
+                            <option value="{{ tournament.pk }}"{% if selected_tournament_id == tournament.pk|stringformat:"s" %} selected{% endif %}>
+                                {{ tournament.name }} · {{ tournament.prize_pool }} PlayCoins
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <fieldset class="difficulty-options">
+                <legend class="visually-hidden">Select Sudoku difficulty</legend>
+                {% for difficulty, label in difficulties.items %}
+                    <label class="difficulty-option">
+                        <input type="radio" name="difficulty" value="{{ difficulty }}" {% if selected_difficulty == difficulty %}checked{% endif %} required>
+                        <span class="difficulty-option-card">
+                            <span class="difficulty-option-title">{{ label|upper }}</span>
+                            {% if difficulty == 'easy' %}
+                                <span>Beginner-friendly · 38 prefilled cells</span>
+                            {% elif difficulty == 'medium' %}
+                                <span>A little more to solve · 31 prefilled cells</span>
+                            {% else %}
+                                <span>For experienced puzzlers · 25 prefilled cells</span>
+                            {% endif %}
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+            <button class="primary-button difficulty-continue" type="submit">Start Sudoku</button>
+        </form>
+    </section>
+{% endblock %}

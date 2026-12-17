@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Traditional Nepali Bagh-Chal board</title>
+  <desc id="desc">A carved wood Bagh-Chal board with brass tigers and dark goats on a teal cloth table.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153a3d"/><stop offset=".55" stop-color="#0b2227"/><stop offset="1" stop-color="#061014"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c09153"/><stop offset=".38" stop-color="#80512d"/><stop offset=".72" stop-color="#432818"/><stop offset="1" stop-color="#9b6838"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe29a"/><stop offset=".35" stop-color="#bc8735"/><stop offset=".72" stop-color="#5d3817"/><stop offset="1" stop-color="#dcae51"/></linearGradient>
+    <linearGradient id="goat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#736e69"/><stop offset=".5" stop-color="#26282b"/><stop offset="1" stop-color="#111215"/></linearGradient>
+    <pattern id="cloth" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 9H18M9 0V18" stroke="#d8bd73" stroke-opacity=".07" stroke-width="1"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#000" flood-opacity=".75"/></filter>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <rect width="960" height="540" fill="url(#cloth)"/>
+  <ellipse cx="490" cy="469" rx="355" ry="52" fill="#000" opacity=".65"/>
+  <g transform="translate(480 300) rotate(-8) skewX(-4)" filter="url(#shadow)">
+    <rect x="-330" y="-220" width="660" height="440" rx="18" fill="#26170e" stroke="#c8a160" stroke-width="7"/>
+    <rect x="-310" y="-200" width="620" height="400" rx="10" fill="url(#wood)"/>
+    <g fill="none" stroke="#edc57d" stroke-width="3" opacity=".75">
+      <path d="M-240-130H240M-240-65H240M-240 0H240M-240 65H240M-240 130H240M-240-130V130M-160-130V130M-80-130V130M0-130V130M80-130V130M160-130V130M240-130V130"/>
+      <path d="M-240-130 240 130M240-130-240 130M-240 0 0-130 240 0 0 130Z"/>
+    </g>
+  </g>
+  <g filter="url(#shadow)" fill="url(#gold)" stroke="#f2d18a" stroke-width="2">
+    <g transform="translate(355 218)"><ellipse cx="0" cy="8" rx="34" ry="24"/><path d="M-18-8-28-38-10-25 0-42 10-25 28-38 18-8Z"/><path d="M-24 24-34 48M24 24 34 48" stroke="#5c3919" stroke-width="9"/></g>
+    <g transform="translate(605 218) scale(-1 1)"><ellipse cx="0" cy="8" rx="34" ry="24"/><path d="M-18-8-28-38-10-25 0-42 10-25 28-38 18-8Z"/><path d="M-24 24-34 48M24 24 34 48" stroke="#5c3919" stroke-width="9"/></g>
+    <g transform="translate(355 382)"><ellipse cx="0" cy="8" rx="34" ry="24"/><path d="M-18-8-28-38-10-25 0-42 10-25 28-38 18-8Z"/><path d="M-24 24-34 48M24 24 34 48" stroke="#5c3919" stroke-width="9"/></g>
+    <g transform="translate(605 382) scale(-1 1)"><ellipse cx="0" cy="8" rx="34" ry="24"/><path d="M-18-8-28-38-10-25 0-42 10-25 28-38 18-8Z"/><path d="M-24 24-34 48M24 24 34 48" stroke="#5c3919" stroke-width="9"/></g>
+  </g>
+  <g filter="url(#shadow)" fill="url(#goat)" stroke="#a6a5a0" stroke-width="2">
+    <g transform="translate(480 300)"><ellipse cx="0" cy="12" rx="28" ry="22"/><path d="M-18-4-26-32-10-18 0-38 10-18 26-32 18-4Z"/><path d="M-18 28-24 48M18 28 24 48" stroke="#1b1c1e" stroke-width="8"/></g>
+  </g>
+</svg>

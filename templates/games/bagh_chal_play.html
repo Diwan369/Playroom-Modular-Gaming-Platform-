@@ -1,0 +1,84 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Bagh-Chal | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=1">{% endblock %}
+
+{% block content %}
+    {{ legal_moves|json_script:"bagh-legal-moves" }}
+    {{ game.board|json_script:"bagh-board" }}
+    <section
+        class="gameplay-page bagh-page"
+        data-bagh-game
+        data-move-url="{{ move_url }}"
+        data-can-move="{{ can_move|yesno:'true,false' }}"
+        data-turn="{{ game.turn }}"
+        data-phase="{{ game.phase }}"
+        data-human-side="{{ human_side|default:'' }}"
+        data-mode="{{ mode }}"
+        data-goats-placed="{{ game.goats_placed }}"
+        data-goats-captured="{{ game.goats_captured }}"
+        aria-labelledby="bagh-title"
+    >
+        <div class="gameplay-topbar">
+            <a class="games-back-link" href="{% url 'games:library' %}">← Back to Games</a>
+            <p class="eyebrow">
+                {% if mode == 'pvai' %}PLAYER VS AI · {{ difficulty_label|upper }}{% else %}LOCAL PLAYER VS PLAYER{% endif %}
+            </p>
+        </div>
+        <h1 class="games-page-title gameplay-title" id="bagh-title">Bagh-Chal</h1>
+
+        <div class="gameplay-layout bagh-layout">
+            <aside class="gameplay-players" aria-label="Players and match status">
+                {% include 'games/components/player_panel.html' with player=players.X %}
+                {% include 'games/components/player_panel.html' with player=players.O %}
+                <section class="game-score-card bagh-score-card" aria-label="Bagh-Chal progress">
+                    <h2>Match status</h2>
+                    <p><span>Turn</span><strong data-bagh-turn>{% if game.turn == 'T' %}Tigers{% else %}Goats{% endif %}</strong></p>
+                    <p><span>Phase</span><strong data-bagh-phase>{% if game.phase == 'placement' %}Goat Placement{% else %}Movement{% endif %}</strong></p>
+                    <p><span>Goats placed</span><strong data-goats-placed>{{ game.goats_placed }} / 20</strong></p>
+                    <p><span>Remaining goats</span><strong data-goats-remaining>{{ goats_remaining }}</strong></p>
+                    <p><span>Goats captured</span><strong data-goats-captured>{{ game.goats_captured }} / 5</strong></p>
+                </section>
+            </aside>
+
+            <div class="gameplay-board-wrap bagh-board-wrap">
+                <p class="game-turn-indicator bagh-turn-indicator" aria-live="polite">
+                    <span class="bagh-turn-piece bagh-turn-piece--{% if game.turn == 'T' %}tiger{% else %}goat{% endif %}" aria-hidden="true"></span>
+                    <span data-bagh-turn-message>
+                        {% if can_move %}Your move{% else %}Waiting for the AI{% endif %}
+                    </span>
+                </p>
+                <div class="bagh-board" role="grid" aria-label="Bagh-Chal board">
+                    <svg class="bagh-board-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        <g data-bagh-grid-lines></g>
+                    </svg>
+                    {% for point in points %}
+                        <button
+                            class="bagh-point"
+                            type="button"
+                            role="gridcell"
+                            data-point
+                            data-index="{{ point.index }}"
+                            style="left: {{ point.left }}%; top: {{ point.top }}%;"
+                            aria-label="Intersection row {{ point.row|add:1 }}, column {{ point.column|add:1 }}"
+                        ><span class="bagh-piece-slot"></span></button>
+                    {% endfor %}
+                </div>
+                <p class="bagh-feedback" data-bagh-feedback role="status" aria-live="polite">
+                    {% if game.phase == 'placement' %}Place a goat on any highlighted empty intersection.{% else %}Select a piece, then choose a highlighted intersection.{% endif %}
+                </p>
+                <form class="gameplay-restart-form" method="post" action="{{ play_again_url }}">
+                    {% csrf_token %}
+                    <button class="secondary-button" type="submit">Restart Match</button>
+                </form>
+            </div>
+        </div>
+        <div id="bagh-csrf" hidden>{% csrf_token %}</div>
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/bagh-chal.js' %}" defer></script>
+{% endblock %}

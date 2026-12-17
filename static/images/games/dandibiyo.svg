@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Dandibiyo in mid-flight</title>
+  <desc id="desc">A polished wooden danda strikes a tapered biyo over a natural Nepali field.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#76a5ad"/><stop offset=".48" stop-color="#b4c2a2"/><stop offset=".49" stop-color="#7a7f52"/><stop offset="1" stop-color="#302a1d"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3a1"/><stop offset=".38" stop-color="#b97a38"/><stop offset=".72" stop-color="#5c351c"/><stop offset="1" stop-color="#d69a50"/></linearGradient>
+    <linearGradient id="dirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9a46e"/><stop offset=".5" stop-color="#806140"/><stop offset="1" stop-color="#2b261c"/></linearGradient>
+    <pattern id="texture" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#e3bd79" opacity=".25"/><circle cx="15" cy="17" r="1.5" fill="#30251c" opacity=".18"/></pattern>
+    <filter id="shadow"><feDropShadow dx="0" dy="16" stdDeviation="10" flood-color="#000" flood-opacity=".65"/></filter>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <g opacity=".4" fill="#dce3c5"><circle cx="130" cy="150" r="90"/><circle cx="820" cy="125" r="120"/></g>
+  <path d="M0 345Q180 316 365 350T960 330V540H0Z" fill="url(#dirt)"/>
+  <rect y="345" width="960" height="195" fill="url(#texture)"/>
+  <g filter="url(#shadow)" transform="rotate(-12 480 350)">
+    <rect x="35" y="331" width="590" height="49" rx="24" fill="url(#wood)" stroke="#e0b568" stroke-width="3"/>
+    <g fill="#362217" opacity=".8"><path d="M210 332q30 24 60 48M340 332q30 24 60 48M470 332q30 24 60 48"/></g>
+  </g>
+  <g transform="translate(706 200) rotate(18)" filter="url(#shadow)">
+    <path d="M0 82C-45 35-42-42 0-86 42-42 45 35 0 82Z" fill="url(#wood)" stroke="#efc978" stroke-width="3"/>
+    <path d="M-17-60Q0-82 17-60M-31-32Q0-52 31-32M-38 2Q0-19 38 2M-31 38Q0 20 31 38" fill="none" stroke="#4a2d1c" stroke-width="8"/>
+  </g>
+  <g fill="#d9b46d" opacity=".8"><circle cx="622" cy="278" r="3"/><circle cx="650" cy="244" r="2"/><circle cx="680" cy="310" r="4"/><circle cx="738" cy="268" r="2"/></g>
+  <ellipse cx="520" cy="464" rx="410" ry="25" fill="#2b2419" opacity=".35"/>
+</svg>

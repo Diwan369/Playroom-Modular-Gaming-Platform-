@@ -1,0 +1,12 @@
+<section class="rps-round-history" aria-label="Round results">
+    <h2>Round results</h2>
+    <ol>
+        {% for round in rounds %}
+            <li>
+                <span>ROUND {{ round.round_number }}</span>
+                <span>{{ players.X.name }}: {{ round.player_x_choice }} · {{ players.O.name }}: {{ round.player_o_choice }}</span>
+                <strong>{% if round.is_draw %}Draw{% else %}{{ round.winner.name }} wins{% endif %}</strong>
+            </li>
+        {% endfor %}
+    </ol>
+</section>

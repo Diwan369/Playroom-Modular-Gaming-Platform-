@@ -1,0 +1,65 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}{{ game_title }}: {{ players.X.character.name }} vs {{ players.O.character.name }} | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=18">{% endblock %}
+
+{% block content %}
+    <section class="versus-page" aria-labelledby="versus-heading">
+        <p class="eyebrow versus-kicker">
+            {{ game_title|upper }} · {% if mode == 'pvai' %}PLAYER VS AI · {{ difficulty_label|upper }}{% else %}PLAYER VS PLAYER{% endif %}
+        </p>
+        <h1 class="versus-heading" id="versus-heading">
+            <span>{{ players.X.character.name }}</span>
+            <span class="versus-heading-vs">VS</span>
+            <span>{{ players.O.character.name }}</span>
+        </h1>
+
+        <div class="versus-stage">
+            <article class="versus-contender versus-contender--left">
+                <img src="{{ players.X.character.image.url }}" width="768" height="1152" alt="{{ players.X.character.name }}" fetchpriority="high">
+                <h2>{{ players.X.character.name }}</h2>
+                <p>{{ players.X.name }} <span>· PLAYER X</span></p>
+            </article>
+            <div class="versus-countdown-center">
+                <span class="versus-stage-mark" aria-hidden="true">VS</span>
+                <div
+                    class="match-countdown"
+                    data-match-countdown
+                    data-started-at="{{ countdown_started_at }}"
+                    data-elapsed="{{ countdown_elapsed }}"
+                    role="timer"
+                    aria-label="Match countdown"
+                >
+                    <span class="match-countdown-value" data-countdown-value aria-live="assertive">5</span>
+                </div>
+            </div>
+            <article class="versus-contender versus-contender--right">
+                <img src="{{ players.O.character.image.url }}" width="768" height="1152" alt="{{ players.O.character.name }}" fetchpriority="high">
+                <h2>{{ players.O.character.name }}</h2>
+                <p>
+                    {{ players.O.name }}
+                    {% if players.O.is_ai %}
+                        <span>· {{ difficulty_label|upper }}</span>
+                    {% else %}
+                        <span>· PLAYER O</span>
+                    {% endif %}
+                </p>
+            </article>
+        </div>
+
+        <div class="versus-footer">
+            <p class="versus-game-name">{{ game_title|upper }}</p>
+            <p class="versus-countdown-hint">The match begins automatically after the countdown.</p>
+        </div>
+        <form class="match-countdown-form" method="post" action="{{ start_url }}" data-countdown-start-form>
+            {% csrf_token %}
+            <button type="submit" class="visually-hidden" tabindex="-1" aria-hidden="true">Start match</button>
+        </form>
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/match-countdown.js' %}" defer></script>
+{% endblock %}

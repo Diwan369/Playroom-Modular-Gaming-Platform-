@@ -1,0 +1,195 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Tournaments | PLAYROOM{% endblock %}
+{% block body_modifier %}tournament-page-shell{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=14"><link rel="stylesheet" href="{% static 'css/account-sections.css' %}?v=13"><script src="{% static 'js/section-tabs.js' %}?v=2" defer></script>{% endblock %}
+
+{% block content %}
+    <section class="games-page tournament-page" aria-labelledby="tournaments-title">
+        <div class="section-switcher tournament-switcher" data-section-switcher>
+            <div class="section-navigation tournament-navigation" role="tablist" aria-label="Tournament sections">
+                <button class="section-nav-link is-active" id="tournaments-tab" type="button" role="tab" aria-selected="true" aria-controls="tournaments" aria-label="Tournaments" title="Tournaments" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M8 4h8v6a4 4 0 0 1-8 0V4z"></path>
+                        <path d="M8 7H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-6-2h4"></path>
+                    </svg>
+                    <span class="visually-hidden">Tournaments</span>
+                </button>
+                <button class="section-nav-link" id="leaderboard-tab" type="button" role="tab" aria-selected="false" aria-controls="leaderboard" aria-label="Leaderboard" title="Leaderboard" tabindex="-1">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 20h16M6 17h3v3H6zM10.5 11h3v9h-3zM15 6h3v14h-3z"></path>
+                    </svg>
+                    <span class="visually-hidden">Leaderboard</span>
+                </button>
+            </div>
+
+            <section id="tournaments" class="section-tab-panel" role="tabpanel" aria-labelledby="tournaments-tab" tabindex="0">
+                <header class="tournament-section-heading">
+                    <p class="eyebrow">PLAYROOM ARENA</p>
+                    <h1 class="games-page-title" id="tournaments-title">Tournaments</h1>
+                    <p class="games-page-intro">Compete with other players and take your place on the leaderboard.</p>
+                </header>
+                {% if tournaments %}
+                    <section class="tournament-grid" aria-label="Scheduled tournaments">
+                        {% for tournament in tournaments %}
+                            <article class="tournament-card">
+                                <div class="tournament-card-topline">
+                                    <span class="tournament-card-number" aria-hidden="true">EVENT {{ forloop.counter|stringformat:"02d" }}</span>
+                                    <span class="tournament-status tournament-status--{{ tournament.status }}">{{ tournament.get_status_display }}</span>
+                                </div>
+                                <p class="tournament-game-label">{{ tournament.game.name }}</p>
+                                <h2>{{ tournament.name }}</h2>
+                                <p class="tournament-card-description">{{ tournament.description }}</p>
+                                <div class="tournament-card-details">
+                                    <div>
+                                        <span>Starts</span>
+                                        <strong><time datetime="{{ tournament.starts_at|date:'c' }}">{{ tournament.starts_at|date:"M j, Y · P" }}</time></strong>
+                                    </div>
+                                    <div>
+                                        <span>Prize pool</span>
+                                        <strong>{{ tournament.prize_pool }} PlayCoins</strong>
+                                    </div>
+                                </div>
+                                <p class="tournament-format">{{ tournament.format }}</p>
+                                {% if tournament.supports_tournament_play %}
+                                    <div class="tournament-entry-status">
+                                        <span>Entrants</span>
+                                        <strong>{{ tournament.registration_count }} / {{ tournament.max_players }}</strong>
+                                    </div>
+                                    {% if tournament.is_solo %}
+                                        {% if tournament.status == 'live' and tournament.current_entry %}
+                                            <a class="primary-button tournament-action" href="{% url 'games:sudoku_start' %}?tournament={{ tournament.pk }}">Play event puzzle</a>
+                                        {% elif tournament.current_entry %}
+                                            <p class="tournament-registration-note">You’re registered. This event has not started yet.</p>
+                                        {% elif tournament.can_register %}
+                                            <form class="tournament-join-form" method="post" action="{% url 'games:tournament_register' tournament.slug %}">
+                                                {% csrf_token %}
+                                                <button class="primary-button tournament-action" type="submit">Register for event</button>
+                                            </form>
+                                        {% endif %}
+                                        <section class="tournament-solo-leaderboard" aria-label="Sudoku tournament standings">
+                                            <h3>Fastest event solves</h3>
+                                            {% if tournament.solo_leaderboard %}
+                                                <ol>
+                                                    {% for completion in tournament.solo_leaderboard %}
+                                                        <li>
+                                                            <span>{{ completion.user.username }} · {{ completion.difficulty|title }}</span>
+                                                            <strong>{{ completion.duration_seconds }}s · {{ completion.mistakes_made }} mistakes · {{ completion.hints_used }} hints</strong>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ol>
+                                            {% else %}
+                                                <p>No event solves yet. Select “Play event puzzle” to post your time.</p>
+                                            {% endif %}
+                                        </section>
+                                    {% elif tournament.is_solo_ai %}
+                                        {% if tournament.current_entry and tournament.status == 'live' %}
+                                            <a class="primary-button tournament-action" href="{% url 'games:tournament_event_play' tournament.slug %}">Play event match</a>
+                                        {% elif tournament.current_entry %}
+                                            <p class="tournament-registration-note">You’re registered. This event has not started yet.</p>
+                                        {% elif tournament.can_register %}
+                                            <form class="tournament-join-form" method="post" action="{% url 'games:tournament_register' tournament.slug %}">
+                                                {% csrf_token %}
+                                                <button class="primary-button tournament-action" type="submit">Register for event</button>
+                                            </form>
+                                        {% elif tournament.registration_count >= tournament.max_players %}
+                                            <p class="tournament-registration-note">Registration is full.</p>
+                                        {% endif %}
+                                        <section class="tournament-solo-leaderboard" aria-label="Tic-Tac-Toe event standings">
+                                            <h3>Event results</h3>
+                                            {% if tournament.event_standings %}
+                                                <ol>
+                                                    {% for standing in tournament.event_standings %}
+                                                        <li>
+                                                            <span>{{ standing.user__username }}</span>
+                                                            <strong>{{ standing.wins }} wins · {{ standing.draws }} draws · {{ standing.losses }} losses</strong>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ol>
+                                            {% else %}
+                                                <p>No event matches yet. Register and select “Play event match” to post a result.</p>
+                                            {% endif %}
+                                        </section>
+                                    {% elif tournament.bracket_started_at %}
+                                        {% if tournament.current_player_match %}
+                                            <a class="primary-button tournament-action" href="{% url 'games:tournament_match_play' tournament_slug=tournament.slug match_id=tournament.current_player_match.pk %}">Play event match</a>
+                                        {% endif %}
+                                        {% if tournament.status == 'live' %}
+                                            <p class="tournament-registration-note">Bracket is live. Play your assigned match when it is ready.</p>
+                                        {% else %}
+                                            <p class="tournament-registration-note">This event has not started yet.</p>
+                                        {% endif %}
+                                    {% elif tournament.current_entry %}
+                                        <p class="tournament-registration-note">You’re registered. The bracket will begin when the event organizer starts it.</p>
+                                    {% elif tournament.can_register %}
+                                        <form class="tournament-join-form" method="post" action="{% url 'games:tournament_register' tournament.slug %}">
+                                            {% csrf_token %}
+                                            <button class="primary-button tournament-action" type="submit">Register for event</button>
+                                        </form>
+                                    {% elif tournament.registration_count >= tournament.max_players %}
+                                        <p class="tournament-registration-note">Registration is full.</p>
+                                    {% endif %}
+
+                                    {% if tournament.play_format == 'bracket' and tournament.bracket_rounds %}
+                                        <section class="tournament-bracket" aria-label="Tournament bracket">
+                                            <h3>Bracket</h3>
+                                            {% for round in tournament.bracket_rounds %}
+                                                <div class="tournament-round">
+                                                    <h4>Round {{ round.number }}</h4>
+                                                    {% for match in round.matches %}
+                                                        <article class="tournament-fixture">
+                                                            <div class="tournament-fixture-players">
+                                                                <span{% if match.winner_id == match.entry_a_id %} class="is-advancing"{% endif %}>
+                                                                    {{ match.entry_a.user.username }}
+                                                                </span>
+                                                                {% if match.entry_b %}
+                                                                    <span{% if match.winner_id == match.entry_b_id %} class="is-advancing"{% endif %}>
+                                                                        {{ match.entry_b.user.username }}
+                                                                    </span>
+                                                                {% else %}
+                                                                    <span class="tournament-bye">BYE</span>
+                                                                {% endif %}
+                                                            </div>
+                                                            {% if match.is_bye %}
+                                                                <span class="tournament-fixture-status">Advanced by bye</span>
+                                                            {% elif match.status == 'completed' %}
+                                                                <span class="tournament-fixture-score">{{ match.score_a }} – {{ match.score_b }}</span>
+                                                            {% elif match.current_player_can_play %}
+                                                                <span class="tournament-fixture-status">Assigned to you</span>
+                                                            {% else %}
+                                                                <span class="tournament-fixture-status">{{ match.score_a }} – {{ match.score_b }} · Ready</span>
+                                                            {% endif %}
+                                                        </article>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endfor %}
+                                            {% if tournament.champion %}
+                                                <p class="tournament-champion">Champion · {{ tournament.champion.user.username }}</p>
+                                            {% endif %}
+                                        </section>
+                                    {% endif %}
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </section>
+                {% else %}
+                    <section class="tournament-empty-state" aria-labelledby="tournament-empty-title">
+                        <div class="tournament-empty-copy">
+                            <span class="tournament-mark" aria-hidden="true">01</span>
+                            <p class="eyebrow">ARENA STATUS</p>
+                            <h2 id="tournament-empty-title">No tournaments are scheduled.</h2>
+                            <p>There are no active events at the moment. Check back when the arena opens.</p>
+                            <a class="primary-button" href="{% url 'games:library' %}">Explore the games library</a>
+                        </div>
+                    </section>
+                {% endif %}
+            </section>
+
+            <section id="leaderboard" class="section-tab-panel" role="tabpanel" aria-labelledby="leaderboard-tab" tabindex="0" hidden>
+                {% include 'leaderboard/_section.html' %}
+            </section>
+        </div>
+    </section>
+{% endblock %}

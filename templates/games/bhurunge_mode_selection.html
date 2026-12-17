@@ -1,0 +1,29 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Bhurunge | PLAYROOM{% endblock %}
+{% block layout_modifier %}page-layout--games{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/games.css' %}?v=5"><link rel="stylesheet" href="{% static 'css/expanded-games.css' %}?v=2">{% endblock %}
+
+{% block content %}
+<section class="games-page" aria-labelledby="bhurunge-mode-title">
+    <a class="games-back-link" href="{% url 'games:library' %}">← Games Library</a>
+    <p class="eyebrow">BHURUNGE · SPINNING TOP</p>
+    <h1 class="games-page-title" id="bhurunge-mode-title">Set up a local match</h1>
+    <p class="games-page-intro">
+        Player 1 and Player 2 share this device. Launch your Bhurung tops and keep them
+        spinning: the top that spins the longest wins.
+    </p>
+    {% if error %}<div class="form-errors game-form-errors" role="alert"><p>{{ error }}</p></div>{% endif %}
+    <form method="post" class="bhurunge-setup-form">
+        {% csrf_token %}
+        <button class="primary-button" type="submit" name="mode" value="pvp">
+            START LOCAL MATCH
+        </button>
+    </form>
+    <p class="bhurunge-rules-note">
+        <a href="https://kathmandupost.com/art-culture/2019/11/21/old-school-games-to-take-you-down-memory-lane" target="_blank" rel="noopener noreferrer">The Kathmandu Post describes the longest-spin competition.</a>
+        This digital version uses selected spin power to set each top’s duration.
+    </p>
+</section>
+{% endblock %}

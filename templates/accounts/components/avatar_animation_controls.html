@@ -1,0 +1,17 @@
+<fieldset class="avatar-animation-picker">
+    <legend>Choose an avatar movement</legend>
+    <div>
+        {% for value, label in form.avatar_animation.field.choices %}
+            <label>
+                <input
+                    type="radio"
+                    name="{{ form.avatar_animation.html_name }}"
+                    value="{{ value }}"
+                    data-avatar-animation-choice
+                    {% if form.avatar_animation.value == value %}checked{% endif %}
+                >
+                <span>{{ label }}</span>
+            </label>
+        {% endfor %}
+    </div>
+</fieldset>
